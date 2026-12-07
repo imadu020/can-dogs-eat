@@ -11,7 +11,10 @@
   if (window.__cdeFeatures) return;
   window.__cdeFeatures = true;
 
+  /* LABEL feeds the canvas share-card only (a generated content image, drawn
+     text). The page's own visual layer uses SVG discs — see DISC_T below. */
   var LABEL = { s: ["✅", "SAFE", "Safe for dogs"], m: ["⚠️", "IN MODERATION", "Safe only in moderation"], t: ["❌", "TOXIC", "Toxic — never feed"] };
+  var DISC_T = '<span class="v-ico v-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>';
   var VCOLOR = { s: "#1B7A43", m: "#B26A00", t: "#B3261E" }; /* the site's own verdict colours (style.css .big-verdict) */
   var BRAND = "#00E676"; /* site colour — untouched */
   var SITE = "CanDogsEat";
@@ -121,7 +124,7 @@
       if (progress) progress.textContent = "Checked " + Object.keys(ticks).filter(function (k) { return ticks[k]; }).length + " of " + boxes.length + " toxic foods · " + ticked.length + " found in your home";
       fridgeList.innerHTML = ticked.map(function (slug) {
         var f = bySlug(slug);
-        return f ? "<li><strong>❌ " + esc(f.n) + "</strong> — " + esc(f.act) + "</li>" : "";
+        return f ? "<li><strong>" + DISC_T + " " + esc(f.n) + "</strong> — " + esc(f.act) + "</li>" : "";
       }).join("");
       if (fridgeEmpty) fridgeEmpty.style.display = ticked.length ? "none" : "";
     }

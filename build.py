@@ -17,14 +17,57 @@ DISCLAIMER = ("CanDogsEat is general information drawn from published veterinary
               "and does not replace your own vet. If your dog has eaten something toxic, call your "
               "vet or a poison line immediately — ASPCA Poison Control (888) 426-4435, Pet Poison "
               "Helpline (855) 764-7661.")
-EMERGENCY = ("<div class=\"emergency\"><strong>Dog ate something toxic?</strong> Do not wait for symptoms. "
+# ------------------------------------------------------------ SVG icon system
+# Design elevation (7 Dec 2026): emoji is no longer iconography. One stroke
+# style (2.4 round-cap strokes), rendered as inline SVG in verdict-tinted
+# discs (.v-ico / .h-ico in style.css). Emoji may remain only inside body-copy
+# sentences and the canvas share-card (a generated content image).
+def _svg(paths, filled=False):
+    if filled:
+        return ('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'
+                + paths + "</svg>")
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+            + paths + "</svg>")
+
+
+ICON_CHECK = _svg('<path d="M4.5 12.5l5 5L19.5 7"/>')
+ICON_WARN = _svg('<path d="M12 4.2L3 19.6h18L12 4.2z"/><path d="M12 10v4"/><path d="M12 16.9v.1"/>')
+ICON_CROSS = _svg('<path d="M6 6l12 12M18 6L6 18"/>')
+ICON_PAW = _svg('<path d="M12 13.2c2.9 0 5.6 2.3 5.6 4.7 0 1.6-1.2 2.7-2.9 2.7-1 0-1.7-.4-2.7-.4s-1.7.4-2.7.4c-1.7 0-2.9-1.1-2.9-2.7 0-2.4 2.7-4.7 5.6-4.7z"/>'
+                '<circle cx="4.9" cy="10.6" r="1.9"/><circle cx="8.3" cy="6.6" r="2"/>'
+                '<circle cx="12.6" cy="5.4" r="2"/><circle cx="16.6" cy="7.2" r="1.9"/>'
+                '<circle cx="19.3" cy="11.2" r="1.8"/>', filled=True)
+ICON_CAMERA = _svg('<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>'
+                   '<circle cx="12" cy="13" r="3.4"/>')
+ICON_PRINT = _svg('<path d="M7 8V3.5h10V8"/><rect x="4" y="8" width="16" height="8" rx="1.5"/>'
+                  '<path d="M7 13h10v7.5H7z"/>')
+ICON_CLIP = _svg('<rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 4.5a3 3 0 0 1 6 0"/>'
+                 '<path d="M9 13.5l2.2 2.2L15.5 11"/>')
+ICON_SCALE = _svg('<path d="M12 4v16M8 20h8"/><path d="M12 6.5L5.5 8 12 9.5 18.5 8 12 6.5z"/>'
+                  '<path d="M5.5 8L3.4 13a3.4 3.4 0 0 0 4.2 0L5.5 8zM18.5 8l-2.1 5a3.4 3.4 0 0 0 4.2 0L18.5 8z"/>')
+
+
+_V_ICONS = {"s": ICON_CHECK, "m": ICON_WARN, "t": ICON_CROSS}
+
+
+def v_disc(v):
+    return f'<span class="v-ico v-{v}">{_V_ICONS[v]}</span>'
+
+
+def h_icon(svg, bad=False):
+    return f'<span class="h-ico{" bad" if bad else ""}">{svg}</span>'
+
+
+EMERGENCY = ("<div class=\"emergency\">" + h_icon(ICON_WARN, bad=True) +
+             "<strong>Dog ate something toxic?</strong> Do not wait for symptoms. "
              "Call your vet, the ASPCA Poison Control line <strong>(888) 426-4435</strong> or the Pet Poison "
              "Helpline <strong>(855) 764-7661</strong> now.</div>")
 
 VERDICTS = {
-    "s": ("SAFE", "✅", "Safe for dogs"),
-    "m": ("IN MODERATION", "⚠️", "Safe only in moderation"),
-    "t": ("TOXIC", "❌", "Toxic — never feed"),
+    "s": ("SAFE", v_disc("s"), "Safe for dogs"),
+    "m": ("IN MODERATION", v_disc("m"), "Safe only in moderation"),
+    "t": ("TOXIC", v_disc("t"), "Toxic — never feed"),
 }
 CATEGORIES = [
     ("fruits", "Fruits"),
@@ -99,6 +142,9 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{BASE}/assets/og.png">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
@@ -106,7 +152,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <body>
 <header class="site-header">
   <div class="header-in wrap">
-    <a class="logo" href="/"><span class="logo-mark">🐾</span>Can<span class="logo-accent">Dogs</span>Eat?</a>
+    <a class="logo" href="/"><span class="logo-mark">{ICON_PAW}</span>Can<span class="logo-accent">Dogs</span>Eat?</a>
     <nav class="main-nav">{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
@@ -345,7 +391,7 @@ def food_page(f):
   <h1>Can dogs eat {f['n'].lower()}?</h1>
   <div class="big-verdict v-{f['v']}"><span class="bv-icon">{icon}</span><span class="bv-label">{label}</span><span class="bv-short">{short}</span></div>
   {emergency}
-  <p><button type="button" class="share-card-btn" data-card-slug="{f['slug']}">📸 Save this verdict as a shareable image card</button> <span class="small">Drawn on your device from this page's own verdict — send it to family or post it.</span></p>
+  <p><button type="button" class="share-card-btn" data-card-slug="{f['slug']}">{ICON_CAMERA} Save this verdict as a shareable image card</button> <span class="small">Drawn on your device from this page's own verdict — send it to family or post it.</span></p>
 </section>
 <section>
   <h2>Why — the short version</h2>
@@ -373,9 +419,9 @@ def food_page(f):
 
 # ------------------------------------------------------------ tools (checker + calculator)
 def checker_html():
-    return """
+    return f"""
 <section class="tool-box checker-box" id="ate-checker">
-  <h2>🚨 My dog ate something — get the action plan</h2>
+  <h2>{h_icon(ICON_WARN, bad=True)}My dog ate something — get the action plan</h2>
   <p class="lede">Pick the food and get one screen: the verdict, the symptoms to watch for, and exactly what to do now. Free — no sign-up, nothing to install.</p>
   <label for="ate-search"><strong>What did your dog eat?</strong></label>
   <input id="ate-search" type="search" placeholder="Start typing: chocolate, grapes, bananas…" autocomplete="off">
@@ -388,9 +434,9 @@ def checker_html():
 
 
 def calculator_html():
-    return """
+    return f"""
 <section class="tool-box calc-box" id="portion-calculator">
-  <h2>⚖️ Portion calculator — how much can my dog have?</h2>
+  <h2>{h_icon(ICON_SCALE)}Portion calculator — how much can my dog have?</h2>
   <p class="lede">Enter your dog's weight and pick a safe or in-moderation food. The suggested portion is quoted from that food's own published portion guidance — never a made-up number. Free — no sign-up.</p>
   <label for="calc-search"><strong>Food</strong></label>
   <input id="calc-search" type="search" placeholder="Start typing: bananas, cheese, carrots…" autocomplete="off">
@@ -456,7 +502,7 @@ def sweep_page():
             continue
         lis = "".join(
             f'<li class="sweep-item"><label><input type="checkbox" class="sweep-tick" data-slug="{f["slug"]}"> '
-            f'<strong>❌ {f["n"]}</strong></label> <span class="sweep-act">{resolved_action(f)}</span> '
+            f'<strong>{v_disc("t")} {f["n"]}</strong></label> <span class="sweep-act">{resolved_action(f)}</span> '
             f'<a href="/foods/{f["slug"]}/">Full page →</a></li>'
             for f in items)
         groups += f'<h2>{label}</h2><ul class="sweep-group">{lis}</ul>'
@@ -472,11 +518,11 @@ def sweep_page():
   {groups}
 </section>
 <section id="fridge-card" class="fridge-card">
-  <h2>🧲 Your fridge card — toxic foods found in your home</h2>
+  <h2>{h_icon(ICON_WARN, bad=True)}Your fridge card — toxic foods found in your home</h2>
   <p id="fridge-empty">Nothing ticked yet. Work through the list above and tick the toxic foods your home actually has — they will appear here with what to do if your dog gets into them.</p>
   <ul id="fridge-list"></ul>
   <p class="small">Keep this on the fridge so everyone in the house knows. If your dog eats any of these: ASPCA Poison Control (888) 426-4435 · Pet Poison Helpline (855) 764-7661. Saved on this device only.</p>
-  <p><button type="button" id="fridge-print" class="share-card-btn">🖨️ Print this fridge card</button></p>
+  <p><button type="button" id="fridge-print" class="share-card-btn">{ICON_PRINT} Print this fridge card</button></p>
 </section>
 <section>
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
@@ -506,7 +552,7 @@ def planner_page():
   <p class="lede">Pick your dog's size, tick the safe foods you have, and get a 7-day rotation. Every portion is quoted word-for-word from that food's own published portion guidance — nothing is calculated or invented here. Your plan is saved on this device only (in your browser's local storage) — nothing is uploaded, there is no account.</p>
 </section>
 <section class="tool-box planner-box" id="treat-planner">
-  <h2>🍖 Build the week</h2>
+  <h2>{h_icon(ICON_PAW)}Build the week</h2>
   <label for="planner-size"><strong>Your dog's size</strong></label>
   <select id="planner-size">
     <option value="small">Small — under 10 kg</option>
@@ -521,7 +567,7 @@ def planner_page():
 </section>
 <section>
   <h2>The honest limits</h2>
-  <p>Of the {len(safe)} foods this site marks ✅ safe, {len(with_por)} publish a per-size portion and appear in the planner (for the sizes their guidance covers). The other {len(safe) - len(with_por)} safe foods publish no per-size portion, so they are left out rather than given a guessed amount — exactly how the <a href="/portion-calculator/">portion calculator</a> handles them. ⚠️ in-moderation and ❌ toxic foods are never offered as treats.</p>
+  <p>Of the {len(safe)} foods this site marks {v_disc("s")} safe, {len(with_por)} publish a per-size portion and appear in the planner (for the sizes their guidance covers). The other {len(safe) - len(with_por)} safe foods publish no per-size portion, so they are left out rather than given a guessed amount — exactly how the <a href="/portion-calculator/">portion calculator</a> handles them. {v_disc("m")} in-moderation and {v_disc("t")} toxic foods are never offered as treats.</p>
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
 </section>
 <script src="/assets/js/features.js" defer></script>"""
@@ -563,35 +609,76 @@ def homepage():
                       f'<span class="card-ex">{n} foods checked' + (f' · {nt} toxic' if nt else '') + '</span>'
                       f'<span class="card-go">Browse →</span></a>')
     faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in HOME_FAQS)
+    hero_food = BY_NAME["Chocolate"]
+    hlabel, hicon, hshort = VERDICTS[hero_food["v"]]
+    n_safe = sum(1 for f in FOODS if f["v"] == "s")
     body = f"""
-<section class="hero">
-  <h1>Can dogs eat <span>that?</span></h1>
-  <p class="lede">One clear answer for {len(FOODS)} human foods — ✅ safe, ⚠️ in moderation, or ❌ toxic — with the reason, the right portion, and what to do if your dog already ate it. Every verdict checked against ASPCA, AKC, PetMD and VCA veterinary guidance.</p>
-  <div class="search-box">
-    <label for="food-search">Type a food — get the verdict instantly</label>
-    <input id="food-search" type="search" placeholder="Try: bananas, chocolate, peanut butter…" autocomplete="off">
-    <div id="search-results" aria-live="polite"></div>
+<section class="hero hero-home">
+  <p class="eyebrow">Instant food checker · Free · No sign-up</p>
+  <h1>Can dogs eat <span>that.</span></h1>
+  <p class="lede">One clear answer for {len(FOODS)} human foods — <strong>safe</strong>, <strong>in moderation</strong>, or <strong>toxic</strong> — with the reason, the right portion, and what to do if your dog already ate it.</p>
+  <div class="hero-grid">
+    <div class="search-box">
+      <label for="food-search">Type a food — get the verdict instantly</label>
+      <input id="food-search" type="search" placeholder="Try: bananas, chocolate, peanut butter…" autocomplete="off">
+      <div id="search-results" aria-live="polite"></div>
+    </div>
+    <div class="hero-panel">
+      <p class="hp-label">A real verdict, straight from the database</p>
+      <p class="hp-q">Can dogs eat {hero_food['n'].lower()}?</p>
+      <div class="hp-verdict v-{hero_food['v']}">{hicon}<span><span class="hp-vlabel">{hlabel}</span><span class="hp-vshort">{hshort}</span></span></div>
+      <p class="hp-why">{hero_food['w'][:170]}…</p>
+      <div class="hp-meta"><span><strong>Safe portion:</strong> none — never feed</span><a href="/foods/{hero_food['slug']}/">Full answer →</a></div>
+    </div>
   </div>
+  <div class="proof-row">
+    <div class="stat"><span class="stat-n">{len(FOODS)}</span><span class="stat-l">human foods checked, one page each</span></div>
+    <div class="stat"><span class="stat-n">{len(toxics)}</span><span class="stat-l">toxic foods listed with emergency steps</span></div>
+    <div class="stat"><span class="stat-n">{n_safe}</span><span class="stat-l">safe foods with portions by dog size</span></div>
+  </div>
+  <p class="proof-src">Every verdict checked against <strong>ASPCA</strong> Animal Poison Control, the <strong>AKC</strong>, <strong>PetMD</strong> and <strong>VCA</strong> veterinary guidance — checked {CHECKED}.</p>
 </section>
+<section class="band">
+  <p class="eyebrow">Emergency checker</p>
 {checker_html()}
 {EMERGENCY}
-<section>
-  <h2>☠️ The toxic shelf — never feed these</h2>
+</section>
+<section class="band tint bleed">
+  <p class="eyebrow">Keep away</p>
+  <h2>{h_icon(ICON_WARN, bad=True)}The toxic shelf — never feed these</h2>
   <p>These are the foods that send dogs to emergency vets. Tap any one for the full danger profile and what to do if it has already been eaten.</p>
   <div class="chips">{toxic_chips}</div>
-  <p><a href="/toxic-foods/">See all {len(toxics)} toxic foods →</a> · <a href="/danger-sweep/">🧹 Do the household danger sweep — tick off what's in your home and print a fridge card →</a></p>
+  <p><a href="/toxic-foods/">See all {len(toxics)} toxic foods →</a> · <a href="/danger-sweep/">Do the household danger sweep — tick off what's in your home and print a fridge card →</a></p>
+</section>
+<section class="band">
+  <p class="eyebrow">Most checked</p>
   <h2>Most asked about</h2>
   <div class="cards">{pop_cards}</div>
 </section>
+<section class="band tint bleed">
+  <p class="eyebrow">Portions</p>
 {calculator_html()}
-<section>
+</section>
+<section class="band">
+  <p class="eyebrow">Browse</p>
   <h2>Browse by category</h2>
   <div class="cards">{cat_cards}</div>
+</section>
+<section class="band tint bleed">
+  <p class="eyebrow">The method</p>
   <h2>How this site works</h2>
   <p>Magazine articles bury the answer under a life story. This site is a database instead: one page per food, the verdict as the first thing on the page, then the veterinary reasoning, a portion sized for small and large dogs, preparation rules, and an “already eaten it?” section with symptoms and next steps. Sources and method are on the <a href="/about/">About page</a>.</p>
+  <p class="eyebrow">Answers</p>
   <h2>Questions people ask</h2>
   {faq_html}
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+</section>
+<section class="closing deep bleed">
+  <p class="eyebrow">Before the next bite</p>
+  <h2>One clear answer, before your dog eats it.</h2>
+  <p>Check the food first — it takes seconds, and the answer comes with the portion, the preparation rules and the emergency steps.</p>
+  <p><a class="btn btn-white" href="/my-dog-ate/">My dog ate something — check it now</a></p>
+  <p class="fine">CanDogsEat is general information drawn from published veterinary guidance — it is not veterinary advice and does not replace your own vet. Dog ate something toxic? Do not wait for symptoms: call your vet, ASPCA Poison Control (888) 426-4435 or the Pet Poison Helpline (855) 764-7661 now.</p>
 </section>
 <script src="/assets/js/search.js" defer></script>"""
     return page("Can Dogs Eat? — 300+ Foods Checked: Safe, In Moderation or Toxic",
@@ -607,7 +694,7 @@ def category_page(slug, label):
 <section class="hero">
   <p class="kicker">Category</p>
   <h1>Can dogs eat… <span>{label.lower()}</span></h1>
-  <p class="lede">{len(items)} {label.lower()} checked — ✅ safe, ⚠️ in moderation, ❌ toxic ({nt} toxic in this category). Tap any food for the full answer.</p>
+  <p class="lede">{len(items)} {label.lower()} checked — {v_disc("s")} safe, {v_disc("m")} in moderation, {v_disc("t")} toxic ({nt} toxic in this category). Tap any food for the full answer.</p>
 </section>
 <section><div class="cards">{cards}</div>
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
@@ -628,7 +715,7 @@ def az_page():
 <section class="hero">
   <p class="kicker">Full index</p>
   <h1>Every food, <span>A–Z</span></h1>
-  <p class="lede">All {len(FOODS)} foods checked on CanDogsEat, in alphabetical order. ✅ safe · ⚠️ in moderation · ❌ toxic.</p>
+  <p class="lede">All {len(FOODS)} foods checked on CanDogsEat, in alphabetical order. {v_disc("s")} safe · {v_disc("m")} in moderation · {v_disc("t")} toxic.</p>
 </section>
 <section>{parts}
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
@@ -675,9 +762,9 @@ def about_page():
 <p>Every verdict is cross-checked against published veterinary guidance: the <strong>ASPCA Animal Poison Control</strong> people-foods and toxic-plant lists, the <strong>American Kennel Club's</strong> “can dogs eat…” veterinary library, <strong>PetMD's</strong> vet-written food guides, and <strong>VCA Hospitals'</strong> nutrition and toxicology articles. Where sources disagree, the more cautious verdict is used and the disagreement is stated on the page. Verdicts were checked on {CHECKED}.</p>
 <h2>The three verdicts</h2>
 <ul class="notes">
-<li><strong>✅ Safe</strong> — vets consider the food fine for dogs in the stated portions.</li>
-<li><strong>⚠️ In moderation</strong> — not toxic, but limited by fat, sugar, salt, lactose, a risky part (stones, cobs, shells) or a preparation rule. The page states the limit and the reason.</li>
-<li><strong>❌ Toxic</strong> — poisonous or dangerous enough to never feed. Every toxic page carries the symptoms and the exact next steps.</li>
+<li><strong>{v_disc("s")} Safe</strong> — vets consider the food fine for dogs in the stated portions.</li>
+<li><strong>{v_disc("m")} In moderation</strong> — not toxic, but limited by fat, sugar, salt, lactose, a risky part (stones, cobs, shells) or a preparation rule. The page states the limit and the reason.</li>
+<li><strong>{v_disc("t")} Toxic</strong> — poisonous or dangerous enough to never feed. Every toxic page carries the symptoms and the exact next steps.</li>
 </ul>
 <h2>What this site is not</h2>
 <p>{DISCLAIMER}</p>

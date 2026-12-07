@@ -6,8 +6,14 @@
   if (window.__cdeTools) return;
   window.__cdeTools = true;
 
-  var LABEL = { s: ["✅", "SAFE", "Safe for dogs"], m: ["⚠️", "IN MODERATION", "Safe only in moderation"], t: ["❌", "TOXIC", "Toxic — never feed"] };
-  var EMERGENCY_HTML = '<div class="emergency"><strong>Dog ate something toxic?</strong> Do not wait for symptoms. ' +
+  var SVGNS = { s: '<path d="M4.5 12.5l5 5L19.5 7"/>', m: '<path d="M12 4.2L3 19.6h18L12 4.2z"/><path d="M12 10v4"/><path d="M12 16.9v.1"/>', t: '<path d="M6 6l12 12M18 6L6 18"/>' };
+  function disc(v) {
+    return '<span class="v-ico v-' + v + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVGNS[v] + "</svg></span>";
+  }
+  var CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>';
+  var WARN_ICO = '<span class="h-ico bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2L3 19.6h18L12 4.2z"/><path d="M12 10v4"/><path d="M12 16.9v.1"/></svg></span>';
+  var LABEL = { s: [disc("s"), "SAFE", "Safe for dogs"], m: [disc("m"), "IN MODERATION", "Safe only in moderation"], t: [disc("t"), "TOXIC", "Toxic — never feed"] };
+  var EMERGENCY_HTML = '<div class="emergency">' + WARN_ICO + '<strong>Dog ate something toxic?</strong> Do not wait for symptoms. ' +
     'Call your vet, the ASPCA Poison Control line <strong>(888) 426-4435</strong> or the Pet Poison ' +
     'Helpline <strong>(855) 764-7661</strong> now.</div>';
   var FOODS = null;
@@ -62,7 +68,7 @@
     html += "<h3>Portion guidance on this food's page</h3><p>" + esc(f.amt) + "</p>";
     html += "<h3>How to prepare it</h3><p>" + esc(f.prep) + "</p>";
     html += '<p><a href="/foods/' + f.s + '/">Full page for ' + esc(f.n.toLowerCase()) + " →</a></p>";
-    html += '<p><button type="button" class="share-card-btn" id="ate-card-btn">📸 Save this verdict as a shareable image card</button></p>';
+    html += '<p><button type="button" class="share-card-btn" id="ate-card-btn">' + CAMERA + ' Save this verdict as a shareable image card</button></p>';
     plan.innerHTML = html;
     var cardBtn = document.getElementById("ate-card-btn");
     if (cardBtn) cardBtn.addEventListener("click", function () { if (window.CDECard) window.CDECard(f); });
@@ -93,7 +99,7 @@
     var size = sizeFor(kg);
     var head = "<h3>" + esc(f.n) + " — portion for a " + size + " dog (" + kg + " kg)</h3>";
     if (f.v === "t") {
-      return head + "<p><strong>❌ Toxic — there is no safe portion.</strong> " + esc(f.amt) + "</p>" +
+      return head + "<p><strong>" + disc("t") + " Toxic — there is no safe portion.</strong> " + esc(f.amt) + "</p>" +
         EMERGENCY_HTML + '<p><a href="/my-dog-ate/">Dog already ate it? Open the checker →</a></p>';
     }
     var por = f.por || {};

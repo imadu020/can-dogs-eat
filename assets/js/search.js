@@ -5,7 +5,11 @@
   var box = document.getElementById("search-results");
   if (!input || !box) return;
   var FOODS = null;
-  var LABEL = { s: ["✅", "Safe"], m: ["⚠️", "In moderation"], t: ["❌", "Toxic"] };
+  var SVGNS = { s: '<path d="M4.5 12.5l5 5L19.5 7"/>', m: '<path d="M12 4.2L3 19.6h18L12 4.2z"/><path d="M12 10v4"/><path d="M12 16.9v.1"/>', t: '<path d="M6 6l12 12M18 6L6 18"/>' };
+  function disc(v) {
+    return '<span class="v-ico v-' + v + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVGNS[v] + "</svg></span>";
+  }
+  var LABEL = { s: [disc("s"), "Safe"], m: [disc("m"), "In moderation"], t: [disc("t"), "Toxic"] };
 
   function render(list, q) {
     if (!q) { box.innerHTML = ""; return; }
