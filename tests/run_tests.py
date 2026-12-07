@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""CanDogsEat test suite.
+
+Baseline (the Wave-1 37-check verification, reproduced): checker data ==
+source for sample foods across all 3 verdicts + full 339-food sweep +
+every calculator portion phrase a verbatim substring of its source text.
+
+Beyond-Winners additions: verdict-card wiring on all 339 food pages +
+checker; danger sweep covers exactly the toxic set with verbatim
+what-to-do notes; planner page honesty numbers; JS behaviour tests
+(tests/test_features.js, run under node).
+
+Run: python3 tests/run_tests.py
+"""
+import html as html_mod
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+import build as B  # noqa: E402  (module import does not run build())
+from data_foods import FOODS as SRC  # noqa: E402
+
+passed = failed = 0
+
+
+def ok(cond, name):
+    global passed, failed
+    if cond:
+        passed += 1
+    else:
+        failed += 1
+        print("FAIL:", name)
+
+
+def read(rel):
+    with open(os.path.join(ROOT, rel)) as fh:
+        return fh.read()
+
+
+DATA = json.loads(read("assets/data/foods.json"))
+BY_SLUG = {f["s"]: f for f in DATA}
+SRC_BY_NAME = {f["n"]: f for f in SRC}
+
+# ---------------- baseline: dataset integrity ----------------
+ok(len(DATA) == 339, "foods.json holds 339 foods")
+for v, n in (("s", 112), ("m", 161), ("t", 66)):
+    ok(sum(1 for f in DATA if f["v"] == v) == n, f"verdict count {v} == {n}")
+
+SAMPLES = ["Bananas", "Blueberries", "Carrots", "Cheese", "Yogurt", "Chocolate", "Grapes", "Xylitol (Birch Sugar)"]
+ok({SRC_BY_NAME[n]["v"] for n in SAMPLES} == {"s", "m", "t"}, "baseline samples span all 3 verdicts")
+for name in SAMPLES:
+    src = SRC_BY_NAME[name]
+    got = BY_SLUG[src["slug"]]
+    ok(got["why"] == src["w"] and got["amt"] == src["a"] and got["prep"] == src["p"],
+       f"checker data == source (why/amt/prep): {name}")
+    ok(got["sym"] == B.resolved_symptoms(src) and got["act"] == B.resolved_action(src),
+       f"checker data == source (sym/act resolved as pages): {name}")
+
+sweep_bad = []
+for src in SRC:
+    got = BY_SLUG.get(src["slug"])
+    if not got or got["n"] != src["n"] or got["v"] != src["v"] or got["why"] != src["w"] \
+            or got["amt"] != src["a"] or got["prep"] != src["p"] \
+            or got["sym"] != B.resolved_symptoms(src) or got["act"] != B.resolved_action(src):
+        sweep_bad.append(src["n"])
+ok(not sweep_bad, f"full 339-food sweep: foods.json == source for every food {sweep_bad[:3]}")
+
+for src in SRC:
+    por = BY_SLUG[src["slug"]]["por"]
+    ok(all(phrase in src["a"] for phrase in por.values()),
+       f"calculator phrases verbatim substrings of source: {src['n']}")
+ok(sum(1 for f in DATA if f["por"]) == 189, "189 foods carry per-size portions")
+
+# ---------------- feature 1: verdict cards ----------------
+for src in SRC:
+    page = read(f"foods/{src['slug']}/index.html")
+    ok(f'data-card-slug="{src["slug"]}"' in page and "/assets/js/features.js" in page,
+       f"verdict card button wired on food page: {src['n']}")
+tools_js = read("assets/js/tools.js")
+ok('id="ate-card-btn"' in tools_js and "window.CDECard" in tools_js, "checker result offers the verdict card")
+for rel in ("my-dog-ate/index.html", "index.html"):
+    ok("/assets/js/features.js" in read(rel), f"features.js loaded on checker page: {rel}")
+feat = read("assets/js/features.js")
+ok('createElement("canvas")' in feat and "toBlob" in feat and 'a.download = "candogseat-" + f.s + "-verdict.png"' in feat,
+   "card renders to canvas and downloads as PNG")
+ok('var BRAND = "#00E676"' in feat, "card uses the site colour #00E676")
+
+# ---------------- feature 2: household danger sweep ----------------
+sweep = read("danger-sweep/index.html")
+tick_slugs = re.findall(r'class="sweep-tick" data-slug="([^"]+)"', sweep)
+toxic_slugs = sorted(f["s"] for f in DATA if f["v"] == "t")
+ok(sorted(tick_slugs) == toxic_slugs and len(tick_slugs) == 66, "sweep covers exactly the 66-food toxic set")
+for f in DATA:
+    if f["v"] != "t":
+        continue
+    ok(f["act"] in sweep or html_mod.escape(f["act"]) in sweep,
+       f"sweep carries verbatim what-to-do note: {f['n']}")
+ok('id="fridge-card"' in sweep and 'id="fridge-list"' in sweep and 'id="fridge-print"' in sweep,
+   "sweep ends in a fridge card with print button")
+ok("@media print" in sweep and "visibility: hidden" in sweep, "fridge card has print CSS")
+ok("saved on this device only" in sweep.lower() or "this device only" in sweep, "sweep ticks labelled device-only")
+ok('cde-danger-sweep' in feat and "localStorage" in feat, "sweep ticks persist in localStorage")
+ok('href="/danger-sweep/"' in read("toxic-foods/index.html"), "sweep linked from the toxic master page")
+ok('href="/danger-sweep/"' in read("index.html"), "sweep linked from the homepage")
+
+# ---------------- feature 3: treat planner ----------------
+planner = read("treat-planner/index.html")
+ok('id="planner-foods"' in planner and 'id="planner-size"' in planner and 'id="planner-plan"' in planner
+   and 'id="planner-build"' in planner, "planner page carries the full planner UI")
+safe = [f for f in DATA if f["v"] == "s"]
+with_por = [f for f in safe if f["por"]]
+ok(f"{len(with_por)} publish a per-size portion" in planner and f"The other {len(safe) - len(with_por)} safe foods" in planner,
+   "planner page states the honest exclusion count from the data itself")
+ok("never offered as treats" in planner, "planner page states toxic/moderation are never offered")
+ok("cde-treat-plan" in feat, "saved plan persists in localStorage (device-only labelled on the page)")
+ok("this device only" in planner, "planner labelled device-only")
+
+# ---------------- standing rules ----------------
+css = read("assets/css/style.css")
+ok("--accent:#00E676" in css, "site colour #00E676 untouched in CSS")
+ok("site-footer" in sweep and B.DISCLAIMER[:60] in sweep and B.DISCLAIMER[:60] in planner,
+   "new pages carry the standard footer + disclaimer")
+ok('data-slot="food-after-why"' in read("foods/apples/index.html"), "ad slots untouched on food pages")
+
+# ---------------- JS behaviour tests ----------------
+r = subprocess.run(["node", os.path.join(ROOT, "tests/test_features.js")],
+                   capture_output=True, text=True)
+print(r.stdout.strip())
+ok(r.returncode == 0, "node feature tests pass")
+
+print(f"\nTOTAL: {passed} passed, {failed} failed")
+sys.exit(1 if failed else 0)

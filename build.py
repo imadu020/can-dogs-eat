@@ -65,6 +65,7 @@ POPULAR = ["Bananas", "Carrots", "Apples", "Peanut Butter", "Eggs (Cooked)", "Ch
 BY_NAME = {f["n"]: f for f in FOODS}
 
 NAV = [("My dog ate…", "/my-dog-ate/"), ("Portion calculator", "/portion-calculator/"),
+       ("Danger sweep", "/danger-sweep/"), ("Treat planner", "/treat-planner/"),
        ("Toxic foods", "/toxic-foods/"), ("A–Z list", "/a-z/"), ("Fruits", "/category/fruits/"),
        ("Vegetables", "/category/vegetables/"), ("Meats", "/category/meats/"), ("About", "/about/")]
 
@@ -344,6 +345,7 @@ def food_page(f):
   <h1>Can dogs eat {f['n'].lower()}?</h1>
   <div class="big-verdict v-{f['v']}"><span class="bv-icon">{icon}</span><span class="bv-label">{label}</span><span class="bv-short">{short}</span></div>
   {emergency}
+  <p><button type="button" class="share-card-btn" data-card-slug="{f['slug']}">📸 Save this verdict as a shareable image card</button> <span class="small">Drawn on your device from this page's own verdict — send it to family or post it.</span></p>
 </section>
 <section>
   <h2>Why — the short version</h2>
@@ -362,7 +364,8 @@ def food_page(f):
   <h2>More {CAT_LABEL[f['c']].lower()} — can dogs eat them?</h2>
   <div class="cards">{rel_html}</div>
   <p><a href="/category/{f['c']}/">All {CAT_LABEL[f['c']].lower()} →</a> · <a href="/a-z/">Full A–Z list →</a></p>
-</section>"""
+</section>
+<script src="/assets/js/features.js" defer></script>"""
     title = f"Can Dogs Eat {f['n']}? — {short} | CanDogsEat"
     desc = f"Can dogs eat {f['n'].lower()}? {short}. Why, how much is safe, how to prepare it, and what to do if your dog already ate it — checked against ASPCA, AKC, PetMD and VCA guidance."
     return path, page(title, desc, path, body, ld)
@@ -380,7 +383,8 @@ def checker_html():
   <div id="ate-plan" aria-live="polite"></div>
 </section>
 <div class="ad-slot" data-slot="checker-after"></div>
-<script src="/assets/js/tools.js" defer></script>"""
+<script src="/assets/js/tools.js" defer></script>
+<script src="/assets/js/features.js" defer></script>"""
 
 
 def calculator_html():
@@ -432,11 +436,98 @@ def calculator_page():
 {calculator_html()}
 <section>
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
-  <p>Dog already ate it? Use the <a href="/my-dog-ate/">“my dog ate something” checker</a> for symptoms and next steps.</p>
+  <p>Dog already ate it? Use the <a href="/my-dog-ate/">“my dog ate something” checker</a> for symptoms and next steps. Planning a week of treats instead? The <a href="/treat-planner/">treat planner</a> builds a 7-day rotation from safe foods only, with these same published portions.</p>
 </section>"""
     return "/portion-calculator/", page("Dog Portion Calculator — Portions by Your Dog's Weight | CanDogsEat",
                                          "Portion calculator for dogs: enter your dog's weight and get the published portion for safe and in-moderation foods, quoted from ASPCA, AKC, PetMD and VCA-checked guidance.",
                                          "/portion-calculator/", body)
+
+
+# ------------------------------------------------------------ danger sweep + treat planner (Beyond-Winners, 7 Dec 2026)
+# Both run ONLY on the existing per-food data: the sweep lists exactly the
+# toxic set with each food's published what-to-do note; the planner offers
+# SAFE foods only, with portions quoted verbatim from extract_portions().
+def sweep_page():
+    toxics = [f for f in FOODS if f["v"] == "t"]
+    groups = ""
+    for slug, label in CATEGORIES:
+        items = sorted([f for f in toxics if f["c"] == slug], key=lambda x: x["n"])
+        if not items:
+            continue
+        lis = "".join(
+            f'<li class="sweep-item"><label><input type="checkbox" class="sweep-tick" data-slug="{f["slug"]}"> '
+            f'<strong>❌ {f["n"]}</strong></label> <span class="sweep-act">{resolved_action(f)}</span> '
+            f'<a href="/foods/{f["slug"]}/">Full page →</a></li>'
+            for f in items)
+        groups += f'<h2>{label}</h2><ul class="sweep-group">{lis}</ul>'
+    body = f"""
+<section class="hero">
+  <p class="kicker">Household danger sweep</p>
+  <h1>Walk your home, <span>tick what's in it</span></h1>
+  <p class="lede">All {len(toxics)} foods on this site's toxic list, grouped by where they live in your home. Tick each one you actually have — every food carries its published what-to-do note — and finish with a printable fridge card of your own danger list. Ticks are saved on this device only (in your browser's local storage) — nothing is uploaded, there is no account.</p>
+</section>
+{EMERGENCY}
+<section id="sweep-list">
+  <p id="sweep-progress" class="calc-chosen" aria-live="polite"></p>
+  {groups}
+</section>
+<section id="fridge-card" class="fridge-card">
+  <h2>🧲 Your fridge card — toxic foods found in your home</h2>
+  <p id="fridge-empty">Nothing ticked yet. Work through the list above and tick the toxic foods your home actually has — they will appear here with what to do if your dog gets into them.</p>
+  <ul id="fridge-list"></ul>
+  <p class="small">Keep this on the fridge so everyone in the house knows. If your dog eats any of these: ASPCA Poison Control (888) 426-4435 · Pet Poison Helpline (855) 764-7661. Saved on this device only.</p>
+  <p><button type="button" id="fridge-print" class="share-card-btn">🖨️ Print this fridge card</button></p>
+</section>
+<section>
+  <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+  <p>See also the <a href="/toxic-foods/">full toxic foods list</a> and the <a href="/my-dog-ate/">“my dog ate something” checker</a>.</p>
+</section>
+<style>
+@media print {{
+  body * {{ visibility: hidden; }}
+  #fridge-card, #fridge-card * {{ visibility: visible; }}
+  #fridge-card {{ position: absolute; left: 0; top: 0; width: 100%; border: none; }}
+  #fridge-print {{ display: none; }}
+}}
+</style>
+<script src="/assets/js/features.js" defer></script>"""
+    return "/danger-sweep/", page("Household Danger Sweep — Toxic Foods Checklist & Fridge Card | CanDogsEat",
+                                  f"Tick off the {len(toxics)} foods toxic to dogs that are actually in your home, grouped by category, and print a fridge card with what to do for each — ASPCA, AKC, PetMD and VCA sourced.",
+                                  "/danger-sweep/", body)
+
+
+def planner_page():
+    safe = [f for f in FOODS if f["v"] == "s"]
+    with_por = [f for f in safe if extract_portions(f)]
+    body = f"""
+<section class="hero">
+  <p class="kicker">Treat planner</p>
+  <h1>A week of treats, <span>from safe foods only</span></h1>
+  <p class="lede">Pick your dog's size, tick the safe foods you have, and get a 7-day rotation. Every portion is quoted word-for-word from that food's own published portion guidance — nothing is calculated or invented here. Your plan is saved on this device only (in your browser's local storage) — nothing is uploaded, there is no account.</p>
+</section>
+<section class="tool-box planner-box" id="treat-planner">
+  <h2>🍖 Build the week</h2>
+  <label for="planner-size"><strong>Your dog's size</strong></label>
+  <select id="planner-size">
+    <option value="small">Small — under 10 kg</option>
+    <option value="medium">Medium — 10–25 kg</option>
+    <option value="large" selected>Large — over 25 kg</option>
+  </select>
+  <p id="planner-note" class="small" aria-live="polite"></p>
+  <div id="planner-foods" class="planner-foods"></div>
+  <p><button type="button" id="planner-build" class="share-card-btn">Build my 7-day rotation</button>
+  <button type="button" id="planner-clear">Clear saved plan</button></p>
+  <div id="planner-plan" aria-live="polite"></div>
+</section>
+<section>
+  <h2>The honest limits</h2>
+  <p>Of the {len(safe)} foods this site marks ✅ safe, {len(with_por)} publish a per-size portion and appear in the planner (for the sizes their guidance covers). The other {len(safe) - len(with_por)} safe foods publish no per-size portion, so they are left out rather than given a guessed amount — exactly how the <a href="/portion-calculator/">portion calculator</a> handles them. ⚠️ in-moderation and ❌ toxic foods are never offered as treats.</p>
+  <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+</section>
+<script src="/assets/js/features.js" defer></script>"""
+    return "/treat-planner/", page("Dog Treat Planner — 7-Day Rotation from Safe Foods Only | CanDogsEat",
+                                   "Build a 7-day treat rotation for your dog from safe foods only, with portions quoted verbatim from ASPCA, AKC, PetMD and VCA-checked guidance. Saved on your device only.",
+                                   "/treat-planner/", body)
 
 
 # ------------------------------------------------------------ homepage
@@ -488,7 +579,7 @@ def homepage():
   <h2>☠️ The toxic shelf — never feed these</h2>
   <p>These are the foods that send dogs to emergency vets. Tap any one for the full danger profile and what to do if it has already been eaten.</p>
   <div class="chips">{toxic_chips}</div>
-  <p><a href="/toxic-foods/">See all {len(toxics)} toxic foods →</a></p>
+  <p><a href="/toxic-foods/">See all {len(toxics)} toxic foods →</a> · <a href="/danger-sweep/">🧹 Do the household danger sweep — tick off what's in your home and print a fridge card →</a></p>
   <h2>Most asked about</h2>
   <div class="cards">{pop_cards}</div>
 </section>
@@ -561,6 +652,8 @@ def toxic_page():
 <section>
 <table class="data"><tr><th>Food</th><th>Why it is dangerous</th></tr>{rows}</table>
 <div class="ad-slot" data-slot="toxic-after-table"></div>
+<h2>Check your own home</h2>
+<p>Work through the <a href="/danger-sweep/"><strong>household danger sweep</strong></a> — the same {len(toxics)} toxic foods as a tick-off checklist, ending in a printable fridge card of the ones actually in your home.</p>
 <h2>The five that poison the most dogs</h2>
 <p><strong>Chocolate</strong> (theobromine — dose depends on type and the dog's size), <strong>xylitol</strong> in sugar-free products (blood sugar crash within the hour), <strong>grapes and raisins</strong> (kidney failure, no safe dose), the <strong>onion family</strong> (red-blood-cell damage that appears days later), and <strong>cooked bones</strong> (splinters that perforate guts). Every one has a full page above.</p>
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
@@ -624,7 +717,7 @@ def build():
     for slug, label in CATEGORIES:
         path, html = category_page(slug, label)
         PAGES[path.strip("/") + "/index.html"] = html
-    for fn in (az_page, toxic_page, about_page, privacy_page, checker_page, calculator_page):
+    for fn in (az_page, toxic_page, about_page, privacy_page, checker_page, calculator_page, sweep_page, planner_page):
         path, html = fn()
         PAGES[path.strip("/") + "/index.html"] = html
     PAGES["404.html"] = head("Page not found | CanDogsEat", "That page does not exist.", "/404.html", noindex=True) + """
@@ -640,7 +733,7 @@ def build():
 
     # sitemap
     urls = ["/"] + [f"/foods/{f['slug']}/" for f in FOODS] + \
-           [f"/category/{s}/" for s, _ in CATEGORIES] + ["/my-dog-ate/", "/portion-calculator/", "/toxic-foods/", "/a-z/", "/about/", "/privacy/"]
+           [f"/category/{s}/" for s, _ in CATEGORIES] + ["/my-dog-ate/", "/portion-calculator/", "/danger-sweep/", "/treat-planner/", "/toxic-foods/", "/a-z/", "/about/", "/privacy/"]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
         pr = "1.0" if u == "/" else ("0.9" if u.startswith("/foods/") else "0.7")

@@ -62,7 +62,10 @@
     html += "<h3>Portion guidance on this food's page</h3><p>" + esc(f.amt) + "</p>";
     html += "<h3>How to prepare it</h3><p>" + esc(f.prep) + "</p>";
     html += '<p><a href="/foods/' + f.s + '/">Full page for ' + esc(f.n.toLowerCase()) + " →</a></p>";
+    html += '<p><button type="button" class="share-card-btn" id="ate-card-btn">📸 Save this verdict as a shareable image card</button></p>';
     plan.innerHTML = html;
+    var cardBtn = document.getElementById("ate-card-btn");
+    if (cardBtn) cardBtn.addEventListener("click", function () { if (window.CDECard) window.CDECard(f); });
     plan.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
