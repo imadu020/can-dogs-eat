@@ -141,7 +141,12 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{BASE}/assets/og.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#00E676">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -152,7 +157,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <body>
 <header class="site-header">
   <div class="header-in wrap">
-    <a class="logo" href="/"><span class="logo-mark">{ICON_PAW}</span>Can<span class="logo-accent">Dogs</span>Eat?</a>
+    <a class="logo" href="/"><img class="logo-mark" src="/assets/logo.svg" alt="" width="38" height="38">Can<span class="logo-accent">Dogs</span>Eat?</a>
     <nav class="main-nav">{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
