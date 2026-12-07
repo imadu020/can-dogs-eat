@@ -3,7 +3,7 @@
 Repo is complete and committed locally. The following steps need Imad's signed-in Chrome / fleet accounts (standard chain — do not stall the build on them):
 
 1. **GitHub repo** `imadu020/can-dogs-eat` — create (PAT cannot create repos; cloud-browser step), then push this repo (branch `main`).
-2. **Cloudflare Pages** project `candogseat` (or chosen name) — legacy flow, production branch `main`, framework None, build command EMPTY, output `/`. If the project name is not `candogseat`, update `BASE` in build.py and rebuild before pushing. Confirms the live URL.
+2. **Cloudflare Pages** — DONE 7 Dec 2026: project created, live URL https://can-dogs-eat.pages.dev (BASE in build.py updated to match + rebuilt).
 3. **IndexNow** — key file `b7f3c9a14e5d4c02a98f6d31e7b05ca4.txt` is in the repo root; submit all sitemap URLs once live.
 4. **GSC** property for the live domain + submit sitemap (verification meta already in every head — fleet account token).
 5. **Bing** Webmaster add/verify + sitemap (msvalidate meta already in head).

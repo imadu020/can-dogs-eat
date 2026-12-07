@@ -3,12 +3,12 @@
 Static build, fleet pattern. Colour #00E676 (hard spring green) on pure white.
 Verdicts cross-checked against ASPCA Poison Control, AKC, PetMD and VCA
 guidance — see data_foods.py. Checked 7 December 2026.
-BASE assumes the Pages project name "candogseat" — confirm at Pages creation."""
+Live Pages project "can-dogs-eat" — confirmed 7 Dec 2026."""
 import json, os, re
 
 from data_foods import FOODS
 
-BASE = "https://candogseat.pages.dev"
+BASE = "https://can-dogs-eat.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHECKED = "7 December 2026"
 INDEXNOW_KEY = "b7f3c9a14e5d4c02a98f6d31e7b05ca4"

@@ -59,7 +59,7 @@
     ctx.fillStyle = "#0b4d21"; ctx.font = "900 44px system-ui, sans-serif";
     ctx.fillText("🐾 " + SITE, 56, 92);
     ctx.fillStyle = "#33475c"; ctx.font = "600 26px system-ui, sans-serif";
-    ctx.fillText("candogseat.pages.dev", 58, 132);
+    ctx.fillText("can-dogs-eat.pages.dev", 58, 132);
     ctx.fillStyle = "#12212e"; ctx.font = "800 54px system-ui, sans-serif";
     var q = wrapLines(ctx, "Can dogs eat " + f.n.toLowerCase() + "?", W - 140, 2);
     q.forEach(function (ln, i) { ctx.fillText(ln, 56, 208 + i * 62); });

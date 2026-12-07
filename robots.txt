@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://candogseat.pages.dev/sitemap.xml
+Sitemap: https://can-dogs-eat.pages.dev/sitemap.xml
