@@ -296,7 +296,7 @@ def card(f):
     return (f'<a class="card v-{f["v"]}" href="/foods/{f["slug"]}/">'
             f'<span class="card-verdict">{icon} {label}</span>'
             f'<span class="card-title">Can dogs eat {f["n"].lower()}?</span>'
-            f'<span class="card-ex">{f["w"][:130]}…</span>'
+            f'<span class="card-ex">{f["w"][:130]}{"…" if len(f["w"]) > 130 else ""}</span>'
             f'<span class="card-go">Full answer →</span></a>')
 
 
@@ -389,7 +389,7 @@ def food_page(f):
 <section class="hero">
   <p class="kicker">{CAT_LABEL[f['c']]} · checked {CHECKED}</p>
   <h1>Can dogs eat {f['n'].lower()}?</h1>
-  <div class="big-verdict v-{f['v']}"><span class="bv-icon">{icon}</span><span class="bv-label">{label}</span><span class="bv-short">{short}</span></div>
+  <div class="big-verdict v-{f['v']}"><span class="bv-icon">{icon}</span><span><span class="bv-label">{label}</span><span class="bv-short">{short}</span></span></div>
   {emergency}
   <p><button type="button" class="share-card-btn" data-card-slug="{f['slug']}">{ICON_CAMERA} Save this verdict as a shareable image card</button> <span class="small">Drawn on your device from this page's own verdict — send it to family or post it.</span></p>
 </section>
@@ -562,7 +562,7 @@ def planner_page():
   <p id="planner-note" class="small" aria-live="polite"></p>
   <div id="planner-foods" class="planner-foods"></div>
   <p><button type="button" id="planner-build" class="share-card-btn">Build my 7-day rotation</button>
-  <button type="button" id="planner-clear">Clear saved plan</button></p>
+  <button type="button" id="planner-clear" class="btn-secondary">Clear saved plan</button></p>
   <div id="planner-plan" aria-live="polite"></div>
 </section>
 <section>
@@ -668,6 +668,8 @@ def homepage():
   <p class="eyebrow">The method</p>
   <h2>How this site works</h2>
   <p>Magazine articles bury the answer under a life story. This site is a database instead: one page per food, the verdict as the first thing on the page, then the veterinary reasoning, a portion sized for small and large dogs, preparation rules, and an “already eaten it?” section with symptoms and next steps. Sources and method are on the <a href="/about/">About page</a>.</p>
+</section>
+<section class="band">
   <p class="eyebrow">Answers</p>
   <h2>Questions people ask</h2>
   {faq_html}
@@ -717,7 +719,7 @@ def az_page():
   <h1>Every food, <span>A–Z</span></h1>
   <p class="lede">All {len(FOODS)} foods checked on CanDogsEat, in alphabetical order. {v_disc("s")} safe · {v_disc("m")} in moderation · {v_disc("t")} toxic.</p>
 </section>
-<section>{parts}
+<section class="az-list">{parts}
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
     return "/a-z/", page("A–Z List — Every Food Checked | CanDogsEat",
                           f"The complete A–Z index of {len(FOODS)} foods dogs can or cannot eat, with one-glance verdicts.",
@@ -727,7 +729,7 @@ def az_page():
 def toxic_page():
     toxics = sorted([f for f in FOODS if f["v"] == "t"], key=lambda x: x["n"])
     rows = "".join(
-        f'<tr><td><a href="/foods/{f["slug"]}/"><strong>{f["n"]}</strong></a></td><td>{f["w"][:170]}…</td></tr>'
+        f'<tr><td><a href="/foods/{f["slug"]}/"><strong>{f["n"]}</strong></a></td><td>{f["w"][:170]}{"…" if len(f["w"]) > 170 else ""}</td></tr>'
         for f in toxics)
     body = f"""
 <section class="hero">
