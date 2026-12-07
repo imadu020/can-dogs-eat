@@ -1,11 +1,17 @@
 /* CanDogsEat — ad loader. Adsterra NOT yet wired (registration is in the launch
    chain owed — see CHAIN_OWED.md). Standard fleet structure: page-top = 728x90
-   banner, page-bottom = 300x250 + Native. NO popunder, NO social bar.
+   banner, page-bottom = 300x250 + Native, plus in-flow slots after the food-page
+   verdict/why section (food-after-why), below the checker tool (checker-after)
+   and below the toxic-foods table (toxic-after-table) — all in-flow, labelled
+   when filled, never inside or over the emergency banner. NO popunder, NO social bar.
    Empty slots remove themselves — nothing shows until real keys are pasted. */
 window.ADS_CONFIG = {
   slots: {
     "page-top": "",
-    "page-bottom": ""
+    "page-bottom": "",
+    "food-after-why": "",
+    "checker-after": "",
+    "toxic-after-table": ""
   }
 };
 (function () {

@@ -348,6 +348,7 @@ def food_page(f):
 <section>
   <h2>Why — the short version</h2>
   <p>{f['w']}</p>
+  <div class="ad-slot" data-slot="food-after-why"></div>
   <h2>How much can a dog eat?</h2>
   <p>{f['a']}</p>
   <h2>How to prepare it</h2>
@@ -378,6 +379,7 @@ def checker_html():
   <div id="ate-results" aria-live="polite"></div>
   <div id="ate-plan" aria-live="polite"></div>
 </section>
+<div class="ad-slot" data-slot="checker-after"></div>
 <script src="/assets/js/tools.js" defer></script>"""
 
 
@@ -558,6 +560,7 @@ def toxic_page():
 {EMERGENCY}
 <section>
 <table class="data"><tr><th>Food</th><th>Why it is dangerous</th></tr>{rows}</table>
+<div class="ad-slot" data-slot="toxic-after-table"></div>
 <h2>The five that poison the most dogs</h2>
 <p><strong>Chocolate</strong> (theobromine — dose depends on type and the dog's size), <strong>xylitol</strong> in sugar-free products (blood sugar crash within the hour), <strong>grapes and raisins</strong> (kidney failure, no safe dose), the <strong>onion family</strong> (red-blood-cell damage that appears days later), and <strong>cooked bones</strong> (splinters that perforate guts). Every one has a full page above.</p>
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
