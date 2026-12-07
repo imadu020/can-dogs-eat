@@ -64,7 +64,8 @@ POPULAR = ["Bananas", "Carrots", "Apples", "Peanut Butter", "Eggs (Cooked)", "Ch
            "Honey", "Milk", "Tuna", "Pasta", "Bread"]
 BY_NAME = {f["n"]: f for f in FOODS}
 
-NAV = [("Toxic foods", "/toxic-foods/"), ("A–Z list", "/a-z/"), ("Fruits", "/category/fruits/"),
+NAV = [("My dog ate…", "/my-dog-ate/"), ("Portion calculator", "/portion-calculator/"),
+       ("Toxic foods", "/toxic-foods/"), ("A–Z list", "/a-z/"), ("Fruits", "/category/fruits/"),
        ("Vegetables", "/category/vegetables/"), ("Meats", "/category/meats/"), ("About", "/about/")]
 
 
@@ -265,6 +266,55 @@ ACTION_DEFAULT = {
 }
 
 
+# ------------------------------------------------------------ tool data helpers
+# The checker and the portion calculator reuse ONLY the per-food data above:
+# symptoms/action resolve exactly as the food pages resolve them (explicit
+# field, else the per-verdict default already used on the pages), and portions
+# are quoted verbatim from each food's existing "how much" text (f["a"]).
+_SIZE_RE = re.compile(r"for an?\s+(small|medium|large)(?:\s+or\s+(small|medium|large))?\s+dog", re.I)
+_SKIP_RE = re.compile(r"\b(Small|Medium|Large) dogs?: skip", re.I)
+
+
+def resolved_symptoms(f):
+    return f.get("s", SYMPTOMS_DEFAULT[f["v"]])
+
+
+def resolved_action(f):
+    return f.get("d", ACTION_DEFAULT[f["v"]])
+
+
+def extract_portions(f):
+    """Per-size portion phrases quoted from f['a']; {} when the food's data
+    carries no per-size portion guidance (the calculator then says so)."""
+    if f["v"] == "t":
+        return {}
+    a = f["a"]
+    out = {}
+    prev = 0
+    for m in _SIZE_RE.finditer(a):
+        seg = a[prev:m.start()]
+        cut = max(seg.rfind(". "), seg.rfind("; "))
+        if cut != -1:
+            seg = seg[cut + 2:]
+        seg = seg.strip(" ,;")
+        if seg.startswith("(") and ")" not in seg:
+            seg = seg[1:]
+        for g in (m.group(1), m.group(2)):
+            if g:
+                out[g.lower()] = seg
+        prev = m.end()
+    for m in _SKIP_RE.finditer(a):
+        out.setdefault(m.group(1).lower(), "skip")
+    if "any size dog" in a:
+        seg = a.split(", any size dog")[0]
+        cut = max(seg.rfind(". "), seg.rfind("; "))
+        if cut != -1:
+            seg = seg[cut + 2:]
+        for s in ("small", "medium", "large"):
+            out.setdefault(s, seg.strip(" ,;"))
+    return out
+
+
 def faq_for(f):
     label, icon, short = VERDICTS[f["v"]]
     q1 = f"Can dogs eat {f['n'].lower()}?"
@@ -317,6 +367,76 @@ def food_page(f):
     return path, page(title, desc, path, body, ld)
 
 
+# ------------------------------------------------------------ tools (checker + calculator)
+def checker_html():
+    return """
+<section class="tool-box checker-box" id="ate-checker">
+  <h2>🚨 My dog ate something — get the action plan</h2>
+  <p class="lede">Pick the food and get one screen: the verdict, the symptoms to watch for, and exactly what to do now. Free — no sign-up, nothing to install.</p>
+  <label for="ate-search"><strong>What did your dog eat?</strong></label>
+  <input id="ate-search" type="search" placeholder="Start typing: chocolate, grapes, bananas…" autocomplete="off">
+  <div id="ate-results" aria-live="polite"></div>
+  <div id="ate-plan" aria-live="polite"></div>
+</section>
+<script src="/assets/js/tools.js" defer></script>"""
+
+
+def calculator_html():
+    return """
+<section class="tool-box calc-box" id="portion-calculator">
+  <h2>⚖️ Portion calculator — how much can my dog have?</h2>
+  <p class="lede">Enter your dog's weight and pick a safe or in-moderation food. The suggested portion is quoted from that food's own published portion guidance — never a made-up number. Free — no sign-up.</p>
+  <label for="calc-search"><strong>Food</strong></label>
+  <input id="calc-search" type="search" placeholder="Start typing: bananas, cheese, carrots…" autocomplete="off">
+  <div id="calc-results" aria-live="polite"></div>
+  <p id="calc-food-name" class="calc-chosen"></p>
+  <label for="calc-weight"><strong>Your dog's weight</strong></label>
+  <div class="calc-row">
+    <input id="calc-weight" type="number" min="0.5" max="120" step="0.1" placeholder="e.g. 8">
+    <select id="calc-unit" aria-label="Weight unit"><option value="kg">kg</option><option value="lb">lb</option></select>
+    <button type="button" id="calc-go">Get portion</button>
+  </div>
+  <p class="small">Size bands only pick which of the food's published portions applies: small = under 10 kg · medium = 10–25 kg · large = over 25 kg. Where a food's guidance has no per-size portion, the calculator says so instead of inventing one.</p>
+  <div id="calc-plan" aria-live="polite"></div>
+</section>
+<script src="/assets/js/tools.js" defer></script>"""
+
+
+def checker_page():
+    body = f"""
+<section class="hero">
+  <p class="kicker">Emergency checker</p>
+  <h1>My dog ate something — <span>what do I do now?</span></h1>
+  <p class="lede">One screen per food: the verdict, the symptoms to watch for, and the next steps — drawn from the same ASPCA, AKC, PetMD and VCA-checked data as every food page on this site, for all {len(FOODS)} foods. Free, no sign-up.</p>
+</section>
+{EMERGENCY}
+{checker_html()}
+<section>
+  <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+  <p>Prefer to browse? See the <a href="/toxic-foods/">full toxic foods list</a>, the <a href="/a-z/">A–Z list</a>, or work out a safe portion with the <a href="/portion-calculator/">portion calculator</a>.</p>
+</section>"""
+    return "/my-dog-ate/", page("My Dog Ate Something — Instant Checker & Action Plan | CanDogsEat",
+                                 "Dog ate something? Pick the food and get the verdict, symptoms to watch for and what to do now — for 339 foods, checked against ASPCA, AKC, PetMD and VCA guidance.",
+                                 "/my-dog-ate/", body)
+
+
+def calculator_page():
+    body = f"""
+<section class="hero">
+  <p class="kicker">Portion calculator</p>
+  <h1>How much of that can <span>my dog</span> have?</h1>
+  <p class="lede">Enter your dog's weight, pick a food, and get the portion range published for a dog that size — quoted from the food's own checked guidance. If a food has no per-size portion in its guidance, the calculator tells you that honestly. Free, no sign-up.</p>
+</section>
+{calculator_html()}
+<section>
+  <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+  <p>Dog already ate it? Use the <a href="/my-dog-ate/">“my dog ate something” checker</a> for symptoms and next steps.</p>
+</section>"""
+    return "/portion-calculator/", page("Dog Portion Calculator — Portions by Your Dog's Weight | CanDogsEat",
+                                         "Portion calculator for dogs: enter your dog's weight and get the published portion for safe and in-moderation foods, quoted from ASPCA, AKC, PetMD and VCA-checked guidance.",
+                                         "/portion-calculator/", body)
+
+
 # ------------------------------------------------------------ homepage
 HOME_FAQS = [
     ("What foods are toxic to dogs?",
@@ -360,6 +480,7 @@ def homepage():
     <div id="search-results" aria-live="polite"></div>
   </div>
 </section>
+{checker_html()}
 {EMERGENCY}
 <section>
   <h2>☠️ The toxic shelf — never feed these</h2>
@@ -368,6 +489,9 @@ def homepage():
   <p><a href="/toxic-foods/">See all {len(toxics)} toxic foods →</a></p>
   <h2>Most asked about</h2>
   <div class="cards">{pop_cards}</div>
+</section>
+{calculator_html()}
+<section>
   <h2>Browse by category</h2>
   <div class="cards">{cat_cards}</div>
   <h2>How this site works</h2>
@@ -497,7 +621,7 @@ def build():
     for slug, label in CATEGORIES:
         path, html = category_page(slug, label)
         PAGES[path.strip("/") + "/index.html"] = html
-    for fn in (az_page, toxic_page, about_page, privacy_page):
+    for fn in (az_page, toxic_page, about_page, privacy_page, checker_page, calculator_page):
         path, html = fn()
         PAGES[path.strip("/") + "/index.html"] = html
     PAGES["404.html"] = head("Page not found | CanDogsEat", "That page does not exist.", "/404.html", noindex=True) + """
@@ -513,7 +637,7 @@ def build():
 
     # sitemap
     urls = ["/"] + [f"/foods/{f['slug']}/" for f in FOODS] + \
-           [f"/category/{s}/" for s, _ in CATEGORIES] + ["/toxic-foods/", "/a-z/", "/about/", "/privacy/"]
+           [f"/category/{s}/" for s, _ in CATEGORIES] + ["/my-dog-ate/", "/portion-calculator/", "/toxic-foods/", "/a-z/", "/about/", "/privacy/"]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
         pr = "1.0" if u == "/" else ("0.9" if u.startswith("/foods/") else "0.7")
@@ -526,7 +650,10 @@ def build():
     with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w") as fh:
         fh.write(INDEXNOW_KEY)
     data = [{"n": f["n"], "s": f["slug"], "v": f["v"], "c": CAT_LABEL[f["c"]],
-             "a": [k for k, tgt in ALIASES.items() if tgt == f["n"]]} for f in FOODS]
+             "a": [k for k, tgt in ALIASES.items() if tgt == f["n"]],
+             "why": f["w"], "amt": f["a"], "prep": f["p"],
+             "sym": resolved_symptoms(f), "act": resolved_action(f),
+             "por": extract_portions(f)} for f in FOODS]
     with open(os.path.join(ROOT, "assets/data/foods.json"), "w") as fh:
         json.dump(data, fh)
     print(f"Built {len(PAGES)} pages, {len(urls)} sitemap URLs, {len(FOODS)} foods.")

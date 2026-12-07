@@ -39,6 +39,21 @@ p{margin:.6em 0}
 .sr-item.v-t{border-left-color:var(--bad)}.sr-item.v-t .sr-verdict{color:var(--bad)}
 .sr-none{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;color:#33475c}
 
+/* tools: checker + portion calculator */
+.tool-box{background:var(--soft);border:2px solid var(--accent);border-radius:16px;padding:22px;margin:22px 0}
+.tool-box h2{margin-top:.1em}
+.tool-box label{display:block;font-weight:700;margin:12px 0 6px}
+.tool-box input[type="search"],.tool-box input[type="number"]{width:100%;padding:13px;border:2px solid #9fd3ab;border-radius:10px;font-size:1.05rem;background:#fff;color:var(--ink)}
+#ate-results,#calc-results{margin-top:12px;display:grid;gap:8px}
+button.sr-item{width:100%;text-align:left;cursor:pointer;font:inherit}
+#ate-plan,#calc-plan{margin-top:16px}
+#ate-plan:empty,#calc-plan:empty{display:none}
+.calc-row{display:flex;gap:10px;flex-wrap:wrap}
+.calc-row input[type="number"]{flex:1 1 140px;width:auto}
+.calc-row select{padding:13px;border:2px solid #9fd3ab;border-radius:10px;font-size:1.05rem;background:#fff;color:var(--ink)}
+.calc-row button{padding:13px 22px;border:0;border-radius:10px;background:var(--accent);color:#06351a;font-weight:800;font-size:1.05rem;cursor:pointer}
+.calc-chosen{font-weight:700;color:var(--accent-dark);min-height:1.2em}
+
 /* verdicts */
 .big-verdict{display:flex;align-items:center;gap:16px;border-radius:14px;padding:20px 22px;margin:16px 0;border:2px solid var(--line)}
 .big-verdict .bv-icon{font-size:2.4rem;line-height:1}
