@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""CanDogsEat — can dogs eat…? Verdict database for 300+ human foods.
+Static build, fleet pattern. Colour #00E676 (hard spring green) on pure white.
+Verdicts cross-checked against ASPCA Poison Control, AKC, PetMD and VCA
+guidance — see data_foods.py. Checked 7 December 2026.
+BASE assumes the Pages project name "candogseat" — confirm at Pages creation."""
+import json, os, re
+
+from data_foods import FOODS
+
+BASE = "https://candogseat.pages.dev"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CHECKED = "7 December 2026"
+INDEXNOW_KEY = "b7f3c9a14e5d4c02a98f6d31e7b05ca4"
+DISCLAIMER = ("CanDogsEat is general information drawn from published veterinary guidance "
+              "(ASPCA Animal Poison Control, the AKC, PetMD and VCA). It is not veterinary advice "
+              "and does not replace your own vet. If your dog has eaten something toxic, call your "
+              "vet or a poison line immediately — ASPCA Poison Control (888) 426-4435, Pet Poison "
+              "Helpline (855) 764-7661.")
+EMERGENCY = ("<div class=\"emergency\"><strong>Dog ate something toxic?</strong> Do not wait for symptoms. "
+             "Call your vet, the ASPCA Poison Control line <strong>(888) 426-4435</strong> or the Pet Poison "
+             "Helpline <strong>(855) 764-7661</strong> now.</div>")
+
+VERDICTS = {
+    "s": ("SAFE", "✅", "Safe for dogs"),
+    "m": ("IN MODERATION", "⚠️", "Safe only in moderation"),
+    "t": ("TOXIC", "❌", "Toxic — never feed"),
+}
+CATEGORIES = [
+    ("fruits", "Fruits"),
+    ("vegetables", "Vegetables"),
+    ("meats", "Meats & Seafood"),
+    ("dairy", "Dairy & Eggs"),
+    ("grains", "Grains & Bakery"),
+    ("nuts", "Nuts & Seeds"),
+    ("snacks", "Snacks & Sweets"),
+    ("drinks", "Drinks"),
+    ("pantry", "Pantry, Sauces & Spices"),
+    ("meals", "Meals & Everyday Items"),
+]
+CAT_LABEL = dict(CATEGORIES)
+
+ALIASES = {
+    "scallions": "Green Onions", "spring onions": "Green Onions", "aubergine": "Eggplant",
+    "courgette": "Zucchini", "crisps": "Potato Chips", "fries": "French Fries",
+    "sweets": "Sugar-Free Candy", "xylitol": "Xylitol (Birch Sugar)", "birch sugar": "Xylitol (Birch Sugar)",
+    "cola": "Soda & Cola", "coke": "Soda & Cola", "ground beef": "Beef", "mince": "Beef",
+    "prawns": "Shrimp", "rocket": "Arugula", "coriander": "Cilantro (Coriander Leaf)",
+    "garbanzo beans": "Chickpeas", "sultanas": "Raisins", "hotdogs": "Hot Dogs",
+    "candy": "Sugar-Free Candy", "chips": "Potato Chips",
+}
+
+def slugify(name):
+    s = name.lower().replace("&", "and")
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s
+
+for f in FOODS:
+    f["slug"] = slugify(f["n"])
+
+POPULAR = ["Bananas", "Carrots", "Apples", "Peanut Butter", "Eggs (Cooked)", "Cheese", "Blueberries",
+           "Watermelon", "Chicken", "Pumpkin", "Sweet Potatoes", "Strawberries", "Yogurt", "Popcorn",
+           "Salmon (Cooked)", "Green Beans", "Cucumbers", "Broccoli", "Rice".replace("Rice", "White Rice"),
+           "Honey", "Milk", "Tuna", "Pasta", "Bread"]
+BY_NAME = {f["n"]: f for f in FOODS}
+
+NAV = [("Toxic foods", "/toxic-foods/"), ("A–Z list", "/a-z/"), ("Fruits", "/category/fruits/"),
+       ("Vegetables", "/category/vegetables/"), ("Meats", "/category/meats/"), ("About", "/about/")]
+
+
+def head(title, desc, path, ld_extra="", noindex=False):
+    url = BASE + path
+    ld = ('{"@context":"https://schema.org","@type":"WebSite","name":"CanDogsEat","url":"' + BASE + '/",'
+          '"potentialAction":{"@type":"SearchAction","target":"' + BASE + '/?q={search_term_string}",'
+          '"query-input":"required name=search_term_string"}}')
+    robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
+    canon = '' if noindex else f'<link rel="canonical" href="{url}">'
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+{robots}{canon}
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
+<meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
+<!-- GA4: property not yet created in Imad's Analytics account — add gtag here when the ID exists (chain owed). -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CanDogsEat">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{BASE}/assets/og.png">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{ld}</script>
+{ld_extra}
+</head>
+<body>
+<header class="site-header">
+  <div class="header-in wrap">
+    <a class="logo" href="/"><span class="logo-mark">🐾</span>Can<span class="logo-accent">Dogs</span>Eat?</a>
+    <nav class="main-nav">{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
+  </div>
+</header>
+<main class="wrap">
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+"""
+
+
+SISTERS = [
+    ("CanIPackIt", "C", "#AD1457", "https://canipackit.pages.dev", "Can you pack this food? The traveller's checker for 16 destinations"),
+    ("Playpocket", "P", "#FF1744", "https://playpocket.pages.dev", "200 free browser games — no downloads, no sign-ups"),
+    ("WebMint", "W", "#25FB8E", "https://webmintpk.pages.dev", "All our free websites in one hub"),
+]
+
+
+def sisters():
+    cards = "".join(
+        f'<a class="sister-card" style="--sc:{c}" href="{u}">'
+        f'<span class="sister-mark">{m}</span><span class="sister-body"><strong>{n}</strong>'
+        f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
+        for n, m, c, u, d in SISTERS)
+    return f"""<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid">{cards}</div>
+</section>
+"""
+
+
+# ------------------------------------------------------------ fleet directory
+# Copied from the fleet directory spec (CanIPackIt build, 5 Dec 2026) + CanIPackIt itself.
+DIRECTORY = [('Study & Scholarships',
+  [('ScholarPath', 'https://web.scholarpath.workers.dev', 'Scholarships for Pakistani students'),
+   ('Scholarship Deadline Wire', 'https://scholarship-deadline-wire.pages.dev', 'Verified scholarship deadlines, dated'),
+   ('Meritwala', 'https://meritwala.pages.dev', 'MDCAT merit calculator'),
+   ('GradeHisab', 'https://gradehisab.pages.dev', 'GPA & CGPA calculator'),
+   ('Typing Test Hub', 'https://typingtesthub.pages.dev', 'Typing speed test & courses'),
+   ('FundsProof', 'https://fundsproof.pages.dev', 'Proof-of-funds calculator for visas')]),
+ ('Travel & Visas',
+  [('ETA Atlas', 'https://eta-atlas.pages.dev', 'ETA, ESTA & ETIAS checker'),
+   ('Arrival Atlas', 'https://arrival-atlas.pages.dev', 'Digital arrival forms guide'),
+   ('Travel Rules Wire', 'https://travel-rules-wire.pages.dev', 'Travel rules, dated changes'),
+   ('Descent Atlas', 'https://citizenship-atlas.pages.dev', 'Citizenship by descent checker'),
+   ('Work-Abroad Finder', 'https://work-abroad-finder.pages.dev', 'Work abroad by passport & age'),
+   ('UAE Fines Hub', 'https://uae-fines-hub.pages.dev', 'UAE fines & overstay costs'),
+   ('Gulf Settlement Wire', 'https://gulf-settlement-wire.pages.dev', 'Gulf gratuity & settlement rights'),
+   ('PaperChain', 'https://paperchain.pages.dev', 'Apostille & attestation chain builder'),
+   ('Family Rights Atlas', 'https://family-rights-atlas.pages.dev', 'Spouse & dependant rights abroad'),
+   ('CertRoute', 'https://certroute.pages.dev', 'Vaccine certificate checker'),
+   ('CanIPackIt', 'https://canipackit.pages.dev', 'Can I pack this food? Border checker')]),
+ ('Creator Tools',
+  [('CreatorFlow', 'https://creatorsflow-ai.pages.dev', 'Free tools for YouTubers'),
+   ('SubtitleFlow', 'https://subtitleflow-ai.pages.dev', 'Subtitle tools & converters'),
+   ('Creator Money Wire', 'https://creator-money-wire.pages.dev', 'YouTube pay & policy news'),
+   ('YT Earnings', 'https://yt-earnings.pages.dev', 'YouTube money calculator'),
+   ('PriceMyDeal', 'https://pricemydeal.pages.dev', 'Brand-deal price calculator'),
+   ('CutMint', 'https://cutmint.pages.dev', 'Auto video editor in your browser'),
+   ('SoundMint', 'https://soundmint-b7t.pages.dev', 'Beat maker & voice studio'),
+   ('ToonMint', 'https://toonmint.pages.dev', 'Cartoon & animation maker'),
+   ('PhotoMint', 'https://photomint.pages.dev', 'Photo editor & ID photos'),
+   ('GuestMint', 'https://guestmint.pages.dev', 'Record podcast guests remotely'),
+   ('ClipMint', 'https://clipmint-580.pages.dev', 'Shorts clipping & captions service')]),
+ ('Money & Pakistan Tools',
+  [('PakCalc', 'https://pakcalc.pages.dev', 'Pakistan income tax calculator'),
+   ('BijliHisab', 'https://bijlihisab.pages.dev', 'Electricity bill calculator'),
+   ('PhoneHisab', 'https://phonehisab.pages.dev', 'Mobile PTA tax calculator')]),
+ ('Everyday Tools',
+  [('Data File Workbench', 'https://datafileworkbench.pages.dev', 'Convert & clean data files'),
+   ('PDF Tools Hub', 'https://pdftoolshub.pages.dev', 'PDF tools in your browser'),
+   ('Image Tools Hub', 'https://imagetoolshub-38j.pages.dev', 'Image tools in your browser'),
+   ('Text Tools Hub', 'https://texttoolshub.pages.dev', 'Word counter & text tools'),
+   ('DraftMint', 'https://draftmint.pages.dev', 'Writing tools & word finder'),
+   ('Datemint', 'https://datemint.pages.dev', 'Age & date calculators'),
+   ('Qraftly', 'https://qraftly.pages.dev', 'QR code maker'),
+   ('PehchanPhoto', 'https://pehchanphoto.pages.dev', 'ID photo maker')]),
+ ('Fun & Entertainment',
+  [('Playpocket', 'https://playpocket.pages.dev', '200 free browser games'),
+   ('Dreamland', 'https://dreamlandhd.pages.dev', 'Free legal movies & anime'),
+   ('Dreamland Audio', 'https://dreamland-audio.pages.dev', 'Free audiobooks read aloud'),
+   ('AniMint', 'https://animint.pages.dev', 'Anime charts, seasons & manga'),
+   ('Anime Watch-Order Wire', 'https://anime-watch-order-wire.pages.dev', 'Anime watch orders & filler skips'),
+   ('Whirlpop', 'https://whirlpop.pages.dev', 'Spin wheel & name picker'),
+   ('PartyMint', 'https://partymint.pages.dev', 'Multiplayer party games on phones')]),
+ ('Hub', [('WebMint', 'https://webmintpk.pages.dev', 'All our sites in one hub')])]
+
+
+def directory():
+    def esc(s):
+        return s.replace("&", "&amp;")
+    groups = ""
+    for gname, entries in DIRECTORY:
+        links = "".join(
+            f'<li><a href="{u}"><strong>{esc(n)}</strong> — {esc(l)}</a></li>'
+            for n, u, l in entries)
+        groups += f'<div class="fleet-group"><h3>{esc(gname)}</h3><ul>{links}</ul></div>'
+    return ('<section class="fleet-dir" id="all-our-websites">\n'
+            '  <h2>All our websites</h2>\n'
+            '  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>\n'
+            f'  <div class="fleet-grid">{groups}</div>\n'
+            '</section>\n')
+
+
+def foot(home=False):
+    return f"""<div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+<div class="wrap">{sisters()}</div>
+<footer class="site-footer">
+  <div class="wrap">
+  <p><strong>CanDogsEat</strong> — every verdict checked against ASPCA, AKC, PetMD and VCA guidance. Checked {CHECKED}.</p>
+  <p class="foot-note">{DISCLAIMER}</p>
+  <p class="foot-links"><a href="/about/">About &amp; sources</a> · <a href="/privacy/">Privacy</a> · <a href="/toxic-foods/">Toxic foods</a> · <a href="/a-z/">A–Z list</a> · <a href="/#all-our-websites">All our websites</a></p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+</body>
+</html>
+"""
+
+
+def breadcrumb_ld(label, path):
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "CanDogsEat", "item": BASE + "/"},
+                {"@type": "ListItem", "position": 2, "name": label, "item": BASE + path}]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
+
+def page(title, desc, path, body, ld_extra=""):
+    if path != "/":
+        ld_extra = ld_extra + breadcrumb_ld(title.split(" — ")[0].split(" | ")[0], path)
+    return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot(path == "/")
+
+
+def chip(f):
+    label, icon, _ = VERDICTS[f["v"]]
+    return (f'<a class="food-chip v-{f["v"]}" href="/foods/{f["slug"]}/">'
+            f'<span class="chip-icon">{icon}</span>{f["n"]}</a>')
+
+
+def card(f):
+    label, icon, _ = VERDICTS[f["v"]]
+    return (f'<a class="card v-{f["v"]}" href="/foods/{f["slug"]}/">'
+            f'<span class="card-verdict">{icon} {label}</span>'
+            f'<span class="card-title">Can dogs eat {f["n"].lower()}?</span>'
+            f'<span class="card-ex">{f["w"][:130]}…</span>'
+            f'<span class="card-go">Full answer →</span></a>')
+
+
+# ------------------------------------------------------------ food pages
+SYMPTOMS_DEFAULT = {
+    "s": "None expected in the amounts below. Too much of any people food can cause a mild, short-lived upset stomach (soft stool, gas).",
+    "m": "In excess: vomiting, diarrhoea, gas and loss of appetite. Rich or fatty foods can trigger pancreatitis — repeated vomiting with a hunched, painful belly is the warning pattern.",
+    "t": "Signs vary with the amount eaten — vomiting, diarrhoea, lethargy and loss of appetite are common first signs.",
+}
+ACTION_DEFAULT = {
+    "s": "No action needed. Keep all treats and people food under about 10% of your dog's daily calories.",
+    "m": "A small amount eaten: offer water and monitor for 24 hours. Call your vet if vomiting or diarrhoea persists, your dog is very young, old or small, or a large amount was eaten.",
+    "t": "Call your vet or a poison line now — ASPCA Poison Control (888) 426-4435 or Pet Poison Helpline (855) 764-7661. Do not induce vomiting unless a vet tells you to.",
+}
+
+
+def faq_for(f):
+    label, icon, short = VERDICTS[f["v"]]
+    q1 = f"Can dogs eat {f['n'].lower()}?"
+    a1 = f"{short}. {f['w']}"
+    q2 = f"What happens if a dog eats {f['n'].lower()}?"
+    a2 = f.get("s", SYMPTOMS_DEFAULT[f["v"]]) + " " + f.get("d", ACTION_DEFAULT[f["v"]])
+    q3 = f"How much {f['n'].lower()} can a dog eat?"
+    a3 = f["a"]
+    return [(q1, a1), (q2, a2), (q3, a3)]
+
+
+def food_page(f):
+    label, icon, short = VERDICTS[f["v"]]
+    path = f"/foods/{f['slug']}/"
+    faqs = faq_for(f)
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+              "mainEntity": [{"@type": "Question", "name": q,
+                              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+    ld = '<script type="application/ld+json">' + json.dumps(faq_ld) + '</script>'
+    faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
+    related = [g for g in FOODS if g["c"] == f["c"] and g["n"] != f["n"]][:6]
+    rel_html = "".join(card(g) for g in related)
+    emergency = EMERGENCY if f["v"] == "t" else ""
+    body = f"""
+<section class="hero">
+  <p class="kicker">{CAT_LABEL[f['c']]} · checked {CHECKED}</p>
+  <h1>Can dogs eat {f['n'].lower()}?</h1>
+  <div class="big-verdict v-{f['v']}"><span class="bv-icon">{icon}</span><span class="bv-label">{label}</span><span class="bv-short">{short}</span></div>
+  {emergency}
+</section>
+<section>
+  <h2>Why — the short version</h2>
+  <p>{f['w']}</p>
+  <h2>How much can a dog eat?</h2>
+  <p>{f['a']}</p>
+  <h2>How to prepare it</h2>
+  <p>{f['p']}</p>
+  <h2>If your dog already ate it</h2>
+  <p><strong>Symptoms to watch for:</strong> {f.get('s', SYMPTOMS_DEFAULT[f['v']])}</p>
+  <p><strong>What to do now:</strong> {f.get('d', ACTION_DEFAULT[f['v']])}</p>
+  <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+  <h2>Questions people ask</h2>
+  {faq_html}
+  <h2>More {CAT_LABEL[f['c']].lower()} — can dogs eat them?</h2>
+  <div class="cards">{rel_html}</div>
+  <p><a href="/category/{f['c']}/">All {CAT_LABEL[f['c']].lower()} →</a> · <a href="/a-z/">Full A–Z list →</a></p>
+</section>"""
+    title = f"Can Dogs Eat {f['n']}? — {short} | CanDogsEat"
+    desc = f"Can dogs eat {f['n'].lower()}? {short}. Why, how much is safe, how to prepare it, and what to do if your dog already ate it — checked against ASPCA, AKC, PetMD and VCA guidance."
+    return path, page(title, desc, path, body, ld)
+
+
+# ------------------------------------------------------------ homepage
+HOME_FAQS = [
+    ("What foods are toxic to dogs?",
+     "The dangerous core list: chocolate, grapes and raisins (and currants), xylitol (birch sugar) in sugar-free products, onions, garlic, chives and leeks in every form, macadamia nuts, alcohol, coffee and caffeine, raw yeast dough, avocado, cooked bones and nutmeg. See the full <a href=\"/toxic-foods/\">toxic foods page</a> — 66 foods with the reason for each."),
+    ("Can dogs eat bananas?",
+     "Yes — bananas are safe and nutritious in slices. See the <a href=\"/foods/bananas/\">banana page</a> for portions by dog size."),
+    ("My dog just ate something — what do I do first?",
+     "Stay calm and identify what and roughly how much was eaten. If it is on the toxic list (chocolate, grapes, xylitol, onion family, macadamia, alcohol, cooked bones), call your vet or the ASPCA Poison Control line (888) 426-4435 immediately — early treatment changes outcomes. Do not make your dog vomit unless a vet instructs it."),
+    ("How much people food can a dog have?",
+     "The vet rule of thumb: treats and people food together should stay under about 10% of a dog's daily calories, and the other 90% should be a complete dog food. Every page on this site gives portions inside that rule."),
+    ("Are these verdicts veterinary advice?",
+     "No. They are a plain-English summary of published guidance from the ASPCA, AKC, PetMD and VCA, checked on " + CHECKED + ". Your own vet — who knows your dog — always has the final word."),
+]
+
+
+def homepage():
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+              "mainEntity": [{"@type": "Question", "name": q,
+                              "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in HOME_FAQS]}
+    ld = '<script type="application/ld+json">' + json.dumps(faq_ld) + '</script>'
+    toxics = [f for f in FOODS if f["v"] == "t"]
+    famous = [BY_NAME[n] for n in ["Chocolate", "Grapes", "Raisins", "Xylitol (Birch Sugar)", "Onions", "Garlic",
+                                   "Macadamia Nuts", "Avocado", "Cooked Bones", "Coffee", "Alcohol".replace("Alcohol", "Beer"), "Raw Bread Dough"]]
+    toxic_chips = "".join(chip(f) for f in famous)
+    pop_cards = "".join(card(BY_NAME[n]) for n in POPULAR if n in BY_NAME)
+    cat_cards = ""
+    for slug, label in CATEGORIES:
+        n = sum(1 for f in FOODS if f["c"] == slug)
+        nt = sum(1 for f in FOODS if f["c"] == slug and f["v"] == "t")
+        cat_cards += (f'<a class="card" href="/category/{slug}/"><span class="card-title">{label}</span>'
+                      f'<span class="card-ex">{n} foods checked' + (f' · {nt} toxic' if nt else '') + '</span>'
+                      f'<span class="card-go">Browse →</span></a>')
+    faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in HOME_FAQS)
+    body = f"""
+<section class="hero">
+  <h1>Can dogs eat <span>that?</span></h1>
+  <p class="lede">One clear answer for {len(FOODS)} human foods — ✅ safe, ⚠️ in moderation, or ❌ toxic — with the reason, the right portion, and what to do if your dog already ate it. Every verdict checked against ASPCA, AKC, PetMD and VCA veterinary guidance.</p>
+  <div class="search-box">
+    <label for="food-search">Type a food — get the verdict instantly</label>
+    <input id="food-search" type="search" placeholder="Try: bananas, chocolate, peanut butter…" autocomplete="off">
+    <div id="search-results" aria-live="polite"></div>
+  </div>
+</section>
+{EMERGENCY}
+<section>
+  <h2>☠️ The toxic shelf — never feed these</h2>
+  <p>These are the foods that send dogs to emergency vets. Tap any one for the full danger profile and what to do if it has already been eaten.</p>
+  <div class="chips">{toxic_chips}</div>
+  <p><a href="/toxic-foods/">See all {len(toxics)} toxic foods →</a></p>
+  <h2>Most asked about</h2>
+  <div class="cards">{pop_cards}</div>
+  <h2>Browse by category</h2>
+  <div class="cards">{cat_cards}</div>
+  <h2>How this site works</h2>
+  <p>Magazine articles bury the answer under a life story. This site is a database instead: one page per food, the verdict as the first thing on the page, then the veterinary reasoning, a portion sized for small and large dogs, preparation rules, and an “already eaten it?” section with symptoms and next steps. Sources and method are on the <a href="/about/">About page</a>.</p>
+  <h2>Questions people ask</h2>
+  {faq_html}
+  <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+</section>
+<script src="/assets/js/search.js" defer></script>"""
+    return page("Can Dogs Eat? — 300+ Foods Checked: Safe, In Moderation or Toxic",
+                f"Can dogs eat it? Instant verdicts for {len(FOODS)} foods — safe, in moderation, or toxic — with portions, preparation and emergency steps, checked against ASPCA, AKC, PetMD and VCA guidance.",
+                "/", body, ld)
+
+
+def category_page(slug, label):
+    items = [f for f in FOODS if f["c"] == slug]
+    cards = "".join(card(f) for f in sorted(items, key=lambda x: x["n"]))
+    nt = sum(1 for f in items if f["v"] == "t")
+    body = f"""
+<section class="hero">
+  <p class="kicker">Category</p>
+  <h1>Can dogs eat… <span>{label.lower()}</span></h1>
+  <p class="lede">{len(items)} {label.lower()} checked — ✅ safe, ⚠️ in moderation, ❌ toxic ({nt} toxic in this category). Tap any food for the full answer.</p>
+</section>
+<section><div class="cards">{cards}</div>
+<div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
+    return f"/category/{slug}/", page(f"Can Dogs Eat {label}? — {len(items)} Foods Checked | CanDogsEat",
+                                       f"Can dogs eat {label.lower()}? {len(items)} foods checked with verdicts, portions and preparation — ASPCA, AKC, PetMD and VCA sourced.",
+                                       f"/category/{slug}/", body)
+
+
+def az_page():
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for f in sorted(FOODS, key=lambda x: x["n"]):
+        groups[f["n"][0].upper()].append(f)
+    parts = ""
+    for letter in sorted(groups):
+        parts += f"<h2>{letter}</h2><div class=\"chips\">" + "".join(chip(f) for f in groups[letter]) + "</div>"
+    body = f"""
+<section class="hero">
+  <p class="kicker">Full index</p>
+  <h1>Every food, <span>A–Z</span></h1>
+  <p class="lede">All {len(FOODS)} foods checked on CanDogsEat, in alphabetical order. ✅ safe · ⚠️ in moderation · ❌ toxic.</p>
+</section>
+<section>{parts}
+<div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
+    return "/a-z/", page("A–Z List — Every Food Checked | CanDogsEat",
+                          f"The complete A–Z index of {len(FOODS)} foods dogs can or cannot eat, with one-glance verdicts.",
+                          "/a-z/", body)
+
+
+def toxic_page():
+    toxics = sorted([f for f in FOODS if f["v"] == "t"], key=lambda x: x["n"])
+    rows = "".join(
+        f'<tr><td><a href="/foods/{f["slug"]}/"><strong>{f["n"]}</strong></a></td><td>{f["w"][:170]}…</td></tr>'
+        for f in toxics)
+    body = f"""
+<section class="hero">
+  <p class="kicker">Keep away</p>
+  <h1>Toxic foods for dogs — <span>the full list</span></h1>
+  <p class="lede">{len(toxics)} foods that are toxic or dangerous enough to never feed, each cross-checked against ASPCA Poison Control, AKC, PetMD and VCA guidance.</p>
+</section>
+{EMERGENCY}
+<section>
+<table class="data"><tr><th>Food</th><th>Why it is dangerous</th></tr>{rows}</table>
+<h2>The five that poison the most dogs</h2>
+<p><strong>Chocolate</strong> (theobromine — dose depends on type and the dog's size), <strong>xylitol</strong> in sugar-free products (blood sugar crash within the hour), <strong>grapes and raisins</strong> (kidney failure, no safe dose), the <strong>onion family</strong> (red-blood-cell damage that appears days later), and <strong>cooked bones</strong> (splinters that perforate guts). Every one has a full page above.</p>
+<div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+</section>"""
+    return "/toxic-foods/", page("Toxic Foods for Dogs — The Full List (66 Foods) | CanDogsEat",
+                                  f"{len(toxics)} foods toxic to dogs, with the reason for each and emergency steps — ASPCA, AKC, PetMD and VCA sourced.",
+                                  "/toxic-foods/", body)
+
+
+def about_page():
+    body = f"""
+<section class="hero">
+  <p class="kicker">About</p>
+  <h1>About CanDogsEat — <span>and how verdicts are decided</span></h1>
+  <p class="lede">CanDogsEat answers one question — “can dogs eat this?” — for {len(FOODS)} foods, in one glance, free, with no sign-up.</p>
+</section>
+<section>
+<h2>Sources</h2>
+<p>Every verdict is cross-checked against published veterinary guidance: the <strong>ASPCA Animal Poison Control</strong> people-foods and toxic-plant lists, the <strong>American Kennel Club's</strong> “can dogs eat…” veterinary library, <strong>PetMD's</strong> vet-written food guides, and <strong>VCA Hospitals'</strong> nutrition and toxicology articles. Where sources disagree, the more cautious verdict is used and the disagreement is stated on the page. Verdicts were checked on {CHECKED}.</p>
+<h2>The three verdicts</h2>
+<ul class="notes">
+<li><strong>✅ Safe</strong> — vets consider the food fine for dogs in the stated portions.</li>
+<li><strong>⚠️ In moderation</strong> — not toxic, but limited by fat, sugar, salt, lactose, a risky part (stones, cobs, shells) or a preparation rule. The page states the limit and the reason.</li>
+<li><strong>❌ Toxic</strong> — poisonous or dangerous enough to never feed. Every toxic page carries the symptoms and the exact next steps.</li>
+</ul>
+<h2>What this site is not</h2>
+<p>{DISCLAIMER}</p>
+<p>CanDogsEat is part of the WebMint fleet of free tools and guides.</p>
+</section>"""
+    return "/about/", page("About CanDogsEat — Sources & Method | CanDogsEat",
+                            "How CanDogsEat decides its verdicts: ASPCA, AKC, PetMD and VCA sources, the three-verdict system, and the limits of the site.",
+                            "/about/", body)
+
+
+def privacy_page():
+    body = """
+<section class="hero">
+  <p class="kicker">Privacy</p>
+  <h1>Privacy policy</h1>
+  <p class="lede">CanDogsEat is a static information site. There are no accounts, no comments and no forms that send us your data.</p>
+</section>
+<section>
+<h2>What we collect</h2>
+<p>The site itself collects nothing about you. The instant search runs entirely in your browser. Pages may display advertising served by Adsterra; ad networks may use cookies to measure and personalise ads — you can block or clear cookies in your browser at any time. If analytics are enabled, they are aggregate page-view statistics only (which pages were visited), never tied to an identity.</p>
+<h2>Links</h2>
+<p>Pages link to other websites in the WebMint fleet and to veterinary sources. Those sites have their own privacy policies.</p>
+<h2>Contact</h2>
+<p>Via the WebMint hub at webmintpk.pages.dev.</p>
+</section>"""
+    return "/privacy/", page("Privacy Policy | CanDogsEat", "CanDogsEat privacy policy — no accounts, no data collection by the site itself.", "/privacy/", body)
+
+
+PAGES = {}
+
+
+def build():
+    PAGES["index.html"] = homepage()
+    for f in FOODS:
+        path, html = food_page(f)
+        PAGES[path.strip("/") + "/index.html"] = html
+    for slug, label in CATEGORIES:
+        path, html = category_page(slug, label)
+        PAGES[path.strip("/") + "/index.html"] = html
+    for fn in (az_page, toxic_page, about_page, privacy_page):
+        path, html = fn()
+        PAGES[path.strip("/") + "/index.html"] = html
+    PAGES["404.html"] = head("Page not found | CanDogsEat", "That page does not exist.", "/404.html", noindex=True) + """
+<section class="hero"><h1>That page has <span>run off</span></h1>
+<p class="lede">The page you asked for does not exist. Try the <a href="/">food search</a> or the <a href="/a-z/">A–Z list</a>.</p></section>
+""" + foot()
+
+    for rel, html in PAGES.items():
+        dest = os.path.join(ROOT, rel)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "w") as fh:
+            fh.write(html)
+
+    # sitemap
+    urls = ["/"] + [f"/foods/{f['slug']}/" for f in FOODS] + \
+           [f"/category/{s}/" for s, _ in CATEGORIES] + ["/toxic-foods/", "/a-z/", "/about/", "/privacy/"]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        pr = "1.0" if u == "/" else ("0.9" if u.startswith("/foods/") else "0.7")
+        sm.append(f"<url><loc>{BASE}{u}</loc><priority>{pr}</priority></url>")
+    sm.append("</urlset>")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w") as fh:
+        fh.write("\n".join(sm))
+    with open(os.path.join(ROOT, "robots.txt"), "w") as fh:
+        fh.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w") as fh:
+        fh.write(INDEXNOW_KEY)
+    data = [{"n": f["n"], "s": f["slug"], "v": f["v"], "c": CAT_LABEL[f["c"]],
+             "a": [k for k, tgt in ALIASES.items() if tgt == f["n"]]} for f in FOODS]
+    with open(os.path.join(ROOT, "assets/data/foods.json"), "w") as fh:
+        json.dump(data, fh)
+    print(f"Built {len(PAGES)} pages, {len(urls)} sitemap URLs, {len(FOODS)} foods.")
+
+
+if __name__ == "__main__":
+    build()
