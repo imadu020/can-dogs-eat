@@ -251,3 +251,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,la
 .planner-pick:hover{border-color:var(--brand-ink);background:var(--tint-1)}
 .planner-pick input{width:1.1em;height:1.1em;vertical-align:-2px}
 #planner-size{min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:var(--r-s);font-size:1rem;margin:4px 0 8px;font-family:inherit}
+
+/* Accessibility (11 Dec audit): skip link */
+.skip-link{position:absolute;left:-9999px;top:0;background:#111;color:#fff;padding:12px 16px;z-index:9999;border-radius:0 0 8px 0;font-weight:600}
+.skip-link:focus{left:0}
