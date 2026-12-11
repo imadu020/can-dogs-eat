@@ -35,7 +35,7 @@ function stubCtx() {
     measureText(t) { const size = parseInt((this.font.match(/(\d+)px/) || [0, 32])[1], 10); return { width: String(t).length * size * 0.52 }; },
   };
 }
-const EXPECT = { s: ["✅ SAFE", "Safe for dogs"], m: ["⚠️ IN MODERATION", "Safe only in moderation"], t: ["❌ TOXIC", "Toxic — never feed"] };
+const EXPECT = { s: ["✅ SAFE", "Safe for dogs in the stated portions"], m: ["⚠️ CAUTION", "Caution — small amounts only, or avoid"], t: ["❌ TOXIC", "Toxic — never feed"] };
 for (const v of ["s", "m", "t"]) {
   const food = FOODS.find(f => f.v === v);
   const ctx = stubCtx();

@@ -12,7 +12,7 @@
   }
   var CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>';
   var WARN_ICO = '<span class="h-ico bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2L3 19.6h18L12 4.2z"/><path d="M12 10v4"/><path d="M12 16.9v.1"/></svg></span>';
-  var LABEL = { s: [disc("s"), "SAFE", "Safe for dogs"], m: [disc("m"), "IN MODERATION", "Safe only in moderation"], t: [disc("t"), "TOXIC", "Toxic — never feed"] };
+  var LABEL = { s: [disc("s"), "SAFE", "Safe for dogs in the stated portions"], m: [disc("m"), "CAUTION", "Caution — small amounts only, or avoid (see below)"], t: [disc("t"), "TOXIC", "Toxic — never feed"] };
   var EMERGENCY_HTML = '<div class="emergency">' + WARN_ICO + '<strong>Dog ate something toxic?</strong> Do not wait for symptoms. ' +
     'Call your vet, the ASPCA Poison Control line <strong>(888) 426-4435</strong> or the Pet Poison ' +
     'Helpline <strong>(855) 764-7661</strong> now.</div>';

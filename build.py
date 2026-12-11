@@ -10,10 +10,10 @@ from data_foods import FOODS
 
 BASE = "https://can-dogs-eat.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CHECKED = "7 December 2026"
+CHECKED = "11 December 2026"
 INDEXNOW_KEY = "b7f3c9a14e5d4c02a98f6d31e7b05ca4"
 DISCLAIMER = ("CanDogsEat is general information drawn from published veterinary guidance "
-              "(ASPCA Animal Poison Control, the AKC, PetMD and VCA). It is not veterinary advice "
+              "(ASPCA Animal Poison Control, Pet Poison Helpline, the Merck Veterinary Manual, the AKC, PetMD and VCA). It is not veterinary advice "
               "and does not replace your own vet. If your dog has eaten something toxic, call your "
               "vet or a poison line immediately — ASPCA Poison Control (888) 426-4435, Pet Poison "
               "Helpline (855) 764-7661.")
@@ -65,10 +65,39 @@ EMERGENCY = ("<div class=\"emergency\">" + h_icon(ICON_WARN, bad=True) +
              "Helpline <strong>(855) 764-7661</strong> now.</div>")
 
 VERDICTS = {
-    "s": ("SAFE", v_disc("s"), "Safe for dogs"),
-    "m": ("IN MODERATION", v_disc("m"), "Safe only in moderation"),
+    "s": ("SAFE", v_disc("s"), "Safe for dogs in the stated portions"),
+    "m": ("CAUTION", v_disc("m"), "Caution — small amounts only, or avoid (see below)"),
     "t": ("TOXIC", v_disc("t"), "Toxic — never feed"),
 }
+TITLE_SHORT = {"s": "Safe", "m": "Caution", "t": "Toxic — never feed"}
+
+
+def fit_desc(base):
+    """Pad a meta description into the 140-160 character window with honest
+    clauses (never truncating mid-word). Bases are written short enough that
+    one of the clauses always lands in-window."""
+    if 140 <= len(base) <= 160:
+        return base
+    for extra in (" Free, no sign-up.", " Free checker, no sign-up.",
+                  " Free checker — no sign-up, ever.", " Emergency steps included, free.",
+                  " Symptoms and emergency steps included.",
+                  " Checked against ASPCA, AKC, PetMD and VCA guidance.",
+                  " Free — checked against ASPCA, AKC, PetMD and VCA guidance.",
+                  " Free, no sign-up — checked against ASPCA, AKC, PetMD and VCA veterinary guidance."):
+        cand = base + extra
+        if 140 <= len(cand) <= 160:
+            return cand
+    return base
+
+
+def food_title(f):
+    t = f"Can Dogs Eat {f['n']}? — {TITLE_SHORT[f['v']]} | CanDogsEat"
+    if len(t) <= 60:
+        return t
+    t = f"Can Dogs Eat {f['n']}? — {TITLE_SHORT[f['v']]}"
+    if len(t) <= 60:
+        return t
+    return f"Can Dogs Eat {f['n']}? — {VERDICTS[f['v']][0].title()}"
 CATEGORIES = [
     ("fruits", "Fruits"),
     ("vegetables", "Vegetables"),
@@ -417,8 +446,10 @@ def food_page(f):
   <p><a href="/category/{f['c']}/">All {CAT_LABEL[f['c']].lower()} →</a> · <a href="/a-z/">Full A–Z list →</a></p>
 </section>
 <script src="/assets/js/features.js" defer></script>"""
-    title = f"Can Dogs Eat {f['n']}? — {short} | CanDogsEat"
-    desc = f"Can dogs eat {f['n'].lower()}? {short}. Why, how much is safe, how to prepare it, and what to do if your dog already ate it — checked against ASPCA, AKC, PetMD and VCA guidance."
+    title = food_title(f)
+    desc = fit_desc(f"Can dogs eat {f['n'].lower()}? {short}. Why, the portion, preparation, and what to do if your dog already ate it.")
+    if len(desc) > 160:
+        desc = fit_desc(f"Can dogs eat {f['n'].lower()}? {TITLE_SHORT[f['v']]}. Why, portion, preparation and emergency steps.")
     return path, page(title, desc, path, body, ld)
 
 
@@ -442,7 +473,7 @@ def calculator_html():
     return f"""
 <section class="tool-box calc-box" id="portion-calculator">
   <h2>{h_icon(ICON_SCALE)}Portion calculator — how much can my dog have?</h2>
-  <p class="lede">Enter your dog's weight and pick a safe or in-moderation food. The suggested portion is quoted from that food's own published portion guidance — never a made-up number. Free — no sign-up.</p>
+  <p class="lede">Enter your dog's weight and pick a safe or caution food. The suggested portion is quoted from that food's own published portion guidance — never a made-up number. Free — no sign-up.</p>
   <label for="calc-search"><strong>Food</strong></label>
   <input id="calc-search" type="search" placeholder="Start typing: bananas, cheese, carrots…" autocomplete="off">
   <div id="calc-results" aria-live="polite"></div>
@@ -472,8 +503,8 @@ def checker_page():
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
   <p>Prefer to browse? See the <a href="/toxic-foods/">full toxic foods list</a>, the <a href="/a-z/">A–Z list</a>, or work out a safe portion with the <a href="/portion-calculator/">portion calculator</a>.</p>
 </section>"""
-    return "/my-dog-ate/", page("My Dog Ate Something — Instant Checker & Action Plan | CanDogsEat",
-                                 "Dog ate something? Pick the food and get the verdict, symptoms to watch for and what to do now — for 339 foods, checked against ASPCA, AKC, PetMD and VCA guidance.",
+    return "/my-dog-ate/", page("My Dog Ate Something — Checker & Action Plan | CanDogsEat",
+                                 fit_desc(f"Dog ate something? Pick the food and get the verdict, symptoms to watch for and what to do now, for all {len(FOODS)} foods."),
                                  "/my-dog-ate/", body)
 
 
@@ -489,8 +520,8 @@ def calculator_page():
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
   <p>Dog already ate it? Use the <a href="/my-dog-ate/">“my dog ate something” checker</a> for symptoms and next steps. Planning a week of treats instead? The <a href="/treat-planner/">treat planner</a> builds a 7-day rotation from safe foods only, with these same published portions.</p>
 </section>"""
-    return "/portion-calculator/", page("Dog Portion Calculator — Portions by Your Dog's Weight | CanDogsEat",
-                                         "Portion calculator for dogs: enter your dog's weight and get the published portion for safe and in-moderation foods, quoted from ASPCA, AKC, PetMD and VCA-checked guidance.",
+    return "/portion-calculator/", page("Dog Portion Calculator by Weight | CanDogsEat",
+                                         fit_desc("Portion calculator for dogs: enter your dog's weight and get the published portion for safe and caution foods, quoted from the checked guidance."),
                                          "/portion-calculator/", body)
 
 
@@ -542,8 +573,8 @@ def sweep_page():
 }}
 </style>
 <script src="/assets/js/features.js" defer></script>"""
-    return "/danger-sweep/", page("Household Danger Sweep — Toxic Foods Checklist & Fridge Card | CanDogsEat",
-                                  f"Tick off the {len(toxics)} foods toxic to dogs that are actually in your home, grouped by category, and print a fridge card with what to do for each — ASPCA, AKC, PetMD and VCA sourced.",
+    return "/danger-sweep/", page("Danger Sweep — Toxic Foods Checklist | CanDogsEat",
+                                  fit_desc(f"Tick off the {len(toxics)} foods toxic to dogs that are actually in your home, and print a fridge card with what to do if your dog eats each one."),
                                   "/danger-sweep/", body)
 
 
@@ -572,19 +603,19 @@ def planner_page():
 </section>
 <section>
   <h2>The honest limits</h2>
-  <p>Of the {len(safe)} foods this site marks {v_disc("s")} safe, {len(with_por)} publish a per-size portion and appear in the planner (for the sizes their guidance covers). The other {len(safe) - len(with_por)} safe foods publish no per-size portion, so they are left out rather than given a guessed amount — exactly how the <a href="/portion-calculator/">portion calculator</a> handles them. {v_disc("m")} in-moderation and {v_disc("t")} toxic foods are never offered as treats.</p>
+  <p>Of the {len(safe)} foods this site marks {v_disc("s")} safe, {len(with_por)} publish a per-size portion and appear in the planner (for the sizes their guidance covers). The other {len(safe) - len(with_por)} safe foods publish no per-size portion, so they are left out rather than given a guessed amount — exactly how the <a href="/portion-calculator/">portion calculator</a> handles them. {v_disc("m")} caution and {v_disc("t")} toxic foods are never offered as treats.</p>
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
 </section>
 <script src="/assets/js/features.js" defer></script>"""
-    return "/treat-planner/", page("Dog Treat Planner — 7-Day Rotation from Safe Foods Only | CanDogsEat",
-                                   "Build a 7-day treat rotation for your dog from safe foods only, with portions quoted verbatim from ASPCA, AKC, PetMD and VCA-checked guidance. Saved on your device only.",
+    return "/treat-planner/", page("Dog Treat Planner — Safe Foods Only | CanDogsEat",
+                                   fit_desc("Build a 7-day treat rotation for your dog from safe foods only, with portions quoted verbatim from the checked guidance. Saved on your device only."),
                                    "/treat-planner/", body)
 
 
 # ------------------------------------------------------------ homepage
 HOME_FAQS = [
     ("What foods are toxic to dogs?",
-     "The dangerous core list: chocolate, grapes and raisins (and currants), xylitol (birch sugar) in sugar-free products, onions, garlic, chives and leeks in every form, macadamia nuts, alcohol, coffee and caffeine, raw yeast dough, avocado, cooked bones and nutmeg. See the full <a href=\"/toxic-foods/\">toxic foods page</a> — 66 foods with the reason for each."),
+     "The dangerous core list: chocolate, grapes and raisins (and currants), xylitol (birch sugar) in sugar-free products, onions, garlic, chives and leeks in every form, macadamia nuts, alcohol, coffee and caffeine, raw yeast dough, avocado, cooked bones and nutmeg. See the full <a href=\"/toxic-foods/\">toxic foods page</a> — every toxic food with the reason for each."),
     ("Can dogs eat bananas?",
      "Yes — bananas are safe and nutritious in slices. See the <a href=\"/foods/bananas/\">banana page</a> for portions by dog size."),
     ("My dog just ate something — what do I do first?",
@@ -592,7 +623,7 @@ HOME_FAQS = [
     ("How much people food can a dog have?",
      "The vet rule of thumb: treats and people food together should stay under about 10% of a dog's daily calories, and the other 90% should be a complete dog food. Every page on this site gives portions inside that rule."),
     ("Are these verdicts veterinary advice?",
-     "No. They are a plain-English summary of published guidance from the ASPCA, AKC, PetMD and VCA, checked on " + CHECKED + ". Your own vet — who knows your dog — always has the final word."),
+     "No. They are a plain-English summary of published guidance from the ASPCA, Pet Poison Helpline, Merck Veterinary Manual, AKC, PetMD and VCA, checked on " + CHECKED + ". Your own vet — who knows your dog — always has the final word."),
 ]
 
 
@@ -621,7 +652,7 @@ def homepage():
 <section class="hero hero-home">
   <p class="eyebrow">Instant food checker · Free · No sign-up</p>
   <h1>Can dogs eat <span>that.</span></h1>
-  <p class="lede">One clear answer for {len(FOODS)} human foods — <strong>safe</strong>, <strong>in moderation</strong>, or <strong>toxic</strong> — with the reason, the right portion, and what to do if your dog already ate it.</p>
+  <p class="lede">One clear answer for {len(FOODS)} human foods — <strong>safe</strong>, <strong>caution</strong>, or <strong>toxic</strong> — with the reason, the right portion, and what to do if your dog already ate it.</p>
   <div class="hero-grid">
     <div class="search-box">
       <label for="food-search">Type a food — get the verdict instantly</label>
@@ -688,8 +719,8 @@ def homepage():
   <p class="fine">CanDogsEat is general information drawn from published veterinary guidance — it is not veterinary advice and does not replace your own vet. Dog ate something toxic? Do not wait for symptoms: call your vet, ASPCA Poison Control (888) 426-4435 or the Pet Poison Helpline (855) 764-7661 now.</p>
 </section>
 <script src="/assets/js/search.js" defer></script>"""
-    return page("Can Dogs Eat? — 300+ Foods Checked: Safe, In Moderation or Toxic",
-                f"Can dogs eat it? Instant verdicts for {len(FOODS)} foods — safe, in moderation, or toxic — with portions, preparation and emergency steps, checked against ASPCA, AKC, PetMD and VCA guidance.",
+    return page(f"Can Dogs Eat? {len(FOODS)} Foods: Safe, Caution or Toxic",
+                fit_desc(f"Can dogs eat it? Instant verdicts for {len(FOODS)} foods — safe, caution or toxic — with portions, preparation and emergency steps."),
                 "/", body, ld)
 
 
@@ -701,12 +732,12 @@ def category_page(slug, label):
 <section class="hero">
   <p class="kicker">Category</p>
   <h1>Can dogs eat… <span>{label.lower()}</span></h1>
-  <p class="lede">{len(items)} {label.lower()} checked — {v_disc("s")} safe, {v_disc("m")} in moderation, {v_disc("t")} toxic ({nt} toxic in this category). Tap any food for the full answer.</p>
+  <p class="lede">{len(items)} {label.lower()} checked — {v_disc("s")} safe, {v_disc("m")} caution, {v_disc("t")} toxic ({nt} toxic in this category). Tap any food for the full answer.</p>
 </section>
 <section><div class="cards">{cards}</div>
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
-    return f"/category/{slug}/", page(f"Can Dogs Eat {label}? — {len(items)} Foods Checked | CanDogsEat",
-                                       f"Can dogs eat {label.lower()}? {len(items)} foods checked with verdicts, portions and preparation — ASPCA, AKC, PetMD and VCA sourced.",
+    return f"/category/{slug}/", page(f"Can Dogs Eat {label}? | CanDogsEat",
+                                       fit_desc(f"Can dogs eat {label.lower()}? {len(items)} foods checked — safe, caution or toxic — with portions, preparation and emergency steps for each."),
                                        f"/category/{slug}/", body)
 
 
@@ -722,12 +753,12 @@ def az_page():
 <section class="hero">
   <p class="kicker">Full index</p>
   <h1>Every food, <span>A–Z</span></h1>
-  <p class="lede">All {len(FOODS)} foods checked on CanDogsEat, in alphabetical order. {v_disc("s")} safe · {v_disc("m")} in moderation · {v_disc("t")} toxic.</p>
+  <p class="lede">All {len(FOODS)} foods checked on CanDogsEat, in alphabetical order. {v_disc("s")} safe · {v_disc("m")} caution · {v_disc("t")} toxic.</p>
 </section>
 <section class="az-list">{parts}
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
     return "/a-z/", page("A–Z List — Every Food Checked | CanDogsEat",
-                          f"The complete A–Z index of {len(FOODS)} foods dogs can or cannot eat, with one-glance verdicts.",
+                          fit_desc(f"The complete A–Z index of {len(FOODS)} foods dogs can or cannot eat, with one-glance safe, caution and toxic verdicts for every food."),
                           "/a-z/", body)
 
 
@@ -752,8 +783,8 @@ def toxic_page():
 <p><strong>Chocolate</strong> (theobromine — dose depends on type and the dog's size), <strong>xylitol</strong> in sugar-free products (blood sugar crash within the hour), <strong>grapes and raisins</strong> (kidney failure, no safe dose), the <strong>onion family</strong> (red-blood-cell damage that appears days later), and <strong>cooked bones</strong> (splinters that perforate guts). Every one has a full page above.</p>
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
 </section>"""
-    return "/toxic-foods/", page("Toxic Foods for Dogs — The Full List (66 Foods) | CanDogsEat",
-                                  f"{len(toxics)} foods toxic to dogs, with the reason for each and emergency steps — ASPCA, AKC, PetMD and VCA sourced.",
+    return "/toxic-foods/", page(f"Toxic Foods for Dogs — Full List ({len(toxics)}) | CanDogsEat",
+                                  fit_desc(f"{len(toxics)} foods toxic to dogs, with the reason for each, symptoms to watch for and the exact emergency steps to take."),
                                   "/toxic-foods/", body)
 
 
@@ -766,11 +797,11 @@ def about_page():
 </section>
 <section>
 <h2>Sources</h2>
-<p>Every verdict is cross-checked against published veterinary guidance: the <strong>ASPCA Animal Poison Control</strong> people-foods and toxic-plant lists, the <strong>American Kennel Club's</strong> “can dogs eat…” veterinary library, <strong>PetMD's</strong> vet-written food guides, and <strong>VCA Hospitals'</strong> nutrition and toxicology articles. Where sources disagree, the more cautious verdict is used and the disagreement is stated on the page. Verdicts were checked on {CHECKED}.</p>
+<p>Every verdict is cross-checked against published veterinary guidance: the <strong>ASPCA Animal Poison Control</strong> people-foods and toxic-plant lists, <strong>Pet Poison Helpline</strong> and <strong>Merck Veterinary Manual</strong> toxicology guidance, the <strong>American Kennel Club's</strong> “can dogs eat…” veterinary library, <strong>PetMD's</strong> vet-written food guides, and <strong>VCA Hospitals'</strong> nutrition and toxicology articles. Where sources disagree, the more cautious verdict is used and the disagreement is stated on the page. Verdicts were checked on {CHECKED}.</p>
 <h2>The three verdicts</h2>
 <ul class="notes">
 <li><strong>{v_disc("s")} Safe</strong> — vets consider the food fine for dogs in the stated portions.</li>
-<li><strong>{v_disc("m")} In moderation</strong> — not toxic, but limited by fat, sugar, salt, lactose, a risky part (stones, cobs, shells) or a preparation rule. The page states the limit and the reason.</li>
+<li><strong>{v_disc("m")} Caution</strong> — not classed toxic, but limited by fat, sugar, salt, lactose, a risky part (stones, cobs, shells) or a preparation rule — and for some caution foods the honest portion is none at all. The page states the limit and the reason; never read caution as a green light.</li>
 <li><strong>{v_disc("t")} Toxic</strong> — poisonous or dangerous enough to never feed. Every toxic page carries the symptoms and the exact next steps.</li>
 </ul>
 <h2>What this site is not</h2>
@@ -778,7 +809,7 @@ def about_page():
 <p>CanDogsEat is part of the WebMint fleet of free tools and guides.</p>
 </section>"""
     return "/about/", page("About CanDogsEat — Sources & Method | CanDogsEat",
-                            "How CanDogsEat decides its verdicts: ASPCA, AKC, PetMD and VCA sources, the three-verdict system, and the limits of the site.",
+                            fit_desc("How CanDogsEat decides its verdicts: ASPCA, Pet Poison Helpline, Merck, AKC, PetMD and VCA sources, the three-verdict system, and its limits."),
                             "/about/", body)
 
 
@@ -797,7 +828,7 @@ def privacy_page():
 <h2>Contact</h2>
 <p>Via the WebMint hub at webmintpk.pages.dev.</p>
 </section>"""
-    return "/privacy/", page("Privacy Policy | CanDogsEat", "CanDogsEat privacy policy — no accounts, no data collection by the site itself.", "/privacy/", body)
+    return "/privacy/", page("Privacy Policy | CanDogsEat", fit_desc("CanDogsEat privacy policy: no accounts, no comments, and no data collection by the site itself — the search and tools run in your browser."), "/privacy/", body)
 
 
 PAGES = {}

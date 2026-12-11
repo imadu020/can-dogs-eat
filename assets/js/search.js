@@ -9,7 +9,7 @@
   function disc(v) {
     return '<span class="v-ico v-' + v + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVGNS[v] + "</svg></span>";
   }
-  var LABEL = { s: [disc("s"), "Safe"], m: [disc("m"), "In moderation"], t: [disc("t"), "Toxic"] };
+  var LABEL = { s: [disc("s"), "Safe"], m: [disc("m"), "Caution"], t: [disc("t"), "Toxic"] };
 
   function render(list, q) {
     if (!q) { box.innerHTML = ""; return; }

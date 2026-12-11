@@ -13,7 +13,7 @@
 
   /* LABEL feeds the canvas share-card only (a generated content image, drawn
      text). The page's own visual layer uses SVG discs — see DISC_T below. */
-  var LABEL = { s: ["✅", "SAFE", "Safe for dogs"], m: ["⚠️", "IN MODERATION", "Safe only in moderation"], t: ["❌", "TOXIC", "Toxic — never feed"] };
+  var LABEL = { s: ["✅", "SAFE", "Safe for dogs in the stated portions"], m: ["⚠️", "CAUTION", "Caution — small amounts only, or avoid"], t: ["❌", "TOXIC", "Toxic — never feed"] };
   var DISC_T = '<span class="v-ico v-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>';
   var VCOLOR = { s: "#1B7A43", m: "#B26A00", t: "#B3261E" }; /* the site's own verdict colours (style.css .big-verdict) */
   var BRAND = "#00E676"; /* site colour — untouched */
@@ -144,7 +144,7 @@
 
   /* ---------------- 3. treat planner ---------------- */
   /* SAFE foods only, and only those whose published guidance carries a
-     portion for this size (never "skip"). Toxic/moderation never appear. */
+     portion for this size (never "skip"). Toxic/caution never appear. */
   function plannerPool(foods, size) {
     return foods.filter(function (f) {
       return f.v === "s" && f.por && f.por[size] && f.por[size] !== "skip";
@@ -184,7 +184,7 @@
       var size = sizeSel.value;
       var pool = plannerPool(FOODS, size);
       var safeTotal = FOODS.filter(function (f) { return f.v === "s"; }).length;
-      if (note) note.textContent = "Showing " + pool.length + " of " + safeTotal + " safe foods — only safe foods with a published " + size + "-dog portion are listed. Safe foods whose guidance gives no per-size portion are left out rather than guessed, exactly as the portion calculator handles them. Toxic and in-moderation foods never appear here.";
+      if (note) note.textContent = "Showing " + pool.length + " of " + safeTotal + " safe foods — only safe foods with a published " + size + "-dog portion are listed. Safe foods whose guidance gives no per-size portion are left out rather than guessed, exactly as the portion calculator handles them. Toxic and caution foods never appear here.";
       box.innerHTML = pool.map(function (f) {
         return "<label class=\"planner-pick\"><input type=\"checkbox\" value=\"" + esc(f.s) + "\"" + (chosen[f.s] ? " checked" : "") + "> " + esc(f.n) + " <span class=\"small\">(" + esc(f.por[size]) + ")</span></label>";
       }).join("");

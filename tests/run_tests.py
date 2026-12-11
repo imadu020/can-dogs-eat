@@ -47,7 +47,7 @@ SRC_BY_NAME = {f["n"]: f for f in SRC}
 
 # ---------------- baseline: dataset integrity ----------------
 ok(len(DATA) == 339, "foods.json holds 339 foods")
-for v, n in (("s", 112), ("m", 161), ("t", 66)):
+for v, n in (("s", 112), ("m", 155), ("t", 72)):
     ok(sum(1 for f in DATA if f["v"] == v) == n, f"verdict count {v} == {n}")
 
 SAMPLES = ["Bananas", "Blueberries", "Carrots", "Cheese", "Yogurt", "Chocolate", "Grapes", "Xylitol (Birch Sugar)"]
@@ -93,7 +93,7 @@ ok('var BRAND = "#00E676"' in feat, "card uses the site colour #00E676")
 sweep = read("danger-sweep/index.html")
 tick_slugs = re.findall(r'class="sweep-tick" data-slug="([^"]+)"', sweep)
 toxic_slugs = sorted(f["s"] for f in DATA if f["v"] == "t")
-ok(sorted(tick_slugs) == toxic_slugs and len(tick_slugs) == 66, "sweep covers exactly the 66-food toxic set")
+ok(sorted(tick_slugs) == toxic_slugs and len(tick_slugs) == 72, "sweep covers exactly the 72-food toxic set")
 for f in DATA:
     if f["v"] != "t":
         continue
@@ -125,6 +125,28 @@ ok("--accent:#00E676" in css, "site colour #00E676 untouched in CSS")
 ok("site-footer" in sweep and B.DISCLAIMER[:60] in sweep and B.DISCLAIMER[:60] in planner,
    "new pages carry the standard footer + disclaimer")
 ok('data-slot="food-after-why"' in read("foods/apples/index.html"), "ad slots untouched on food pages")
+
+# ---------------- 11 Dec deep review: verdict corrections + SEO windows ----------------
+FLIPPED = ["Hummus", "Ranch Dressing", "Gravy", "Tacos", "Dumplings", "Jerky (Human)"]
+for name in FLIPPED:
+    src = SRC_BY_NAME[name]
+    ok(src["v"] == "t" and src["a"].startswith("None") and "s" in src and "d" in src,
+       f"allium composite is TOXIC with symptoms+action: {name}")
+    page_html = read(f"foods/{src['slug']}/index.html")
+    ok("TOXIC" in page_html and "888) 426-4435" in page_html,
+       f"flipped page shows TOXIC + emergency guidance: {name}")
+for name in ["Grapes", "Raisins", "Currants", "Chocolate", "Cocoa Powder", "Xylitol (Birch Sugar)",
+             "Onions", "Garlic", "Macadamia Nuts", "Avocado", "Tamarind"]:
+    ok(SRC_BY_NAME[name]["v"] == "t", f"famous toxic stays TOXIC: {name}")
+import glob as _glob
+for rel in sorted(set(_glob.glob("**/index.html", recursive=True, root_dir=ROOT)) | {"index.html"}):
+    h = read(rel)
+    t = re.search(r"<title>([^<]*)</title>", h).group(1)
+    d = re.search(r'name="description" content="([^"]*)"', h).group(1)
+    ok(len(t) <= 60, f"title <=60: {rel} ({len(t)})")
+    ok(140 <= len(d) <= 160, f"description 140-160: {rel} ({len(d)})")
+    ok("not veterinary advice" in h, f"not-a-vet disclaimer present: {rel}")
+ok("Safe only in moderation" not in read("index.html"), "moderation no longer labelled 'safe'")
 
 # ---------------- JS behaviour tests ----------------
 r = subprocess.run(["node", os.path.join(ROOT, "tests/test_features.js")],
