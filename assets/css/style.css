@@ -210,6 +210,8 @@ main>section:not(.hero):not(.band):not(.tool-box):not(.closing):not(.fridge-card
 .ad-label{display:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#666);text-align:center;margin-bottom:6px}
 .ad-slot.filled .ad-label{display:block}
 @media (max-width:760px){.ad-slot.leader-slot{display:none}}
+/* Mobile overflow guard (11 Dec): third-party ad content (native widget) can inject wider than the viewport (416px at 390) — contain it inside the slot with inner scroll; ad code/keys untouched, desktop unchanged. */
+@media (max-width:760px){.ad-slot{max-width:100%;overflow-x:auto;overflow-y:hidden}.ad-slot iframe,.ad-slot img{max-width:100%}}
 @media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
 @media (max-width:640px){.hero-home h1{font-size:2.5rem}.big-verdict .bv-label{font-size:1.45rem}.proof-row{gap:var(--s3)}
   .header-in{gap:10px;padding:10px 16px;flex-wrap:nowrap}
