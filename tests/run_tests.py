@@ -148,6 +148,34 @@ for rel in sorted(set(_glob.glob("**/index.html", recursive=True, root_dir=ROOT)
     ok("not veterinary advice" in h, f"not-a-vet disclaimer present: {rel}")
 ok("Safe only in moderation" not in read("index.html"), "moderation no longer labelled 'safe'")
 
+# ---------------- 11 Dec SEO/query pass ----------------
+import collections as _col
+_inb = _col.Counter()
+for _rel in _glob.glob("**/*.html", recursive=True, root_dir=ROOT):
+    for _h in set(re.findall(r'href="(/foods/[^"]+/)"', read(_rel))):
+        _inb[_h] += 1
+ok(len(_inb) == 339 and min(_inb.values()) >= 8,
+   f"every food page has >=8 inbound internal links (min {min(_inb.values())})")
+_sm = read("sitemap.xml")
+ok(_sm.count("<url>") == 358 and _sm.count("<lastmod>2026-12-11</lastmod>") == 358,
+   "sitemap: 358 URLs, all with lastmod = checked date")
+for _name, _h2 in (("Grapes", "Is grapes toxic to dogs?"), ("Bananas", "Is bananas safe for dogs?")):
+    _src = SRC_BY_NAME[_name]; _html = read(f"foods/{_src['slug']}/index.html")
+    ok(_h2 in _html and f"My dog ate {_name.lower()} — what to do now" in _html
+       and f"How much {_name.lower()} can a dog eat?" in _html,
+       f"query-led H2s on food page: {_name}")
+    ok('"@type": "WebPage"' in _html and '"dateModified": "2026-12-11"' in _html
+       and _html.count('"@type": "ListItem"') >= 3,
+       f"WebPage schema + 3-level breadcrumb: {_name}")
+    ok(_html.count('"@type": "Question"') == 4, f"4 FAQs (incl. preparation) in schema: {_name}")
+ok('"@type": "ItemList"' in read("toxic-foods/index.html")
+   and '"numberOfItems": 72' in read("toxic-foods/index.html"),
+   "toxic page ItemList schema covers exactly 72")
+ok(all('"@type": "ItemList"' in read(f"category/{c}/index.html")
+       for c in ("fruits", "vegetables", "meats", "dairy", "grains", "nuts", "snacks", "drinks", "pantry", "meals")),
+   "ItemList schema on all 10 category pages")
+ok('og:image:width" content="1200"' in read("index.html"), "OG image dimensions declared")
+
 # ---------------- JS behaviour tests ----------------
 r = subprocess.run(["node", os.path.join(ROOT, "tests/test_features.js")],
                    capture_output=True, text=True)

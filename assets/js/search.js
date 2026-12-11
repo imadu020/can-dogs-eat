@@ -35,10 +35,13 @@
       if (f.n.toLowerCase().indexOf(q) !== -1) return true;
       return (f.a || []).some(function (al) { return al.indexOf(q) !== -1 || q.indexOf(al) !== -1; });
     });
+    function score(f) {
+      var n = f.n.toLowerCase();
+      if (n === q || (f.a || []).indexOf(q) !== -1) return 0;
+      return n.indexOf(q) === 0 ? 1 : 2;
+    }
     hits.sort(function (a, b) {
-      var as = a.n.toLowerCase().indexOf(q) === 0 ? 0 : 1;
-      var bs = b.n.toLowerCase().indexOf(q) === 0 ? 0 : 1;
-      return as - bs || a.n.localeCompare(b.n);
+      return score(a) - score(b) || a.n.localeCompare(b.n);
     });
     render(hits, q);
   }

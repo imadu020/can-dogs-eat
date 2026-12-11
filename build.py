@@ -11,6 +11,7 @@ from data_foods import FOODS
 BASE = "https://can-dogs-eat.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHECKED = "11 December 2026"
+CHECKED_ISO = "2026-12-11"  # sitemap lastmod + schema dateModified (verdicts checked this date)
 INDEXNOW_KEY = "b7f3c9a14e5d4c02a98f6d31e7b05ca4"
 DISCLAIMER = ("CanDogsEat is general information drawn from published veterinary guidance "
               "(ASPCA Animal Poison Control, Pet Poison Helpline, the Merck Veterinary Manual, the AKC, PetMD and VCA). It is not veterinary advice "
@@ -119,7 +120,10 @@ ALIASES = {
     "cola": "Soda & Cola", "coke": "Soda & Cola", "ground beef": "Beef", "mince": "Beef",
     "prawns": "Shrimp", "rocket": "Arugula", "coriander": "Cilantro (Coriander Leaf)",
     "garbanzo beans": "Chickpeas", "sultanas": "Raisins", "hotdogs": "Hot Dogs",
-    "candy": "Sugar-Free Candy", "chips": "Potato Chips",
+    "candy": "Sugar-Free Candy", "chips": "Potato Chips", "yoghurt": "Yogurt",
+    "gum": "Chewing Gum", "eggs": "Eggs (Cooked)", "salmon": "Salmon (Cooked)",
+    "bones": "Cooked Bones", "chicken bones": "Cooked Bones", "mushroom": "Mushrooms",
+    "tomato": "Tomatoes", "potato": "Potatoes", "rice": "White Rice",
 }
 
 def slugify(name):
@@ -148,6 +152,10 @@ def head(title, desc, path, ld_extra="", noindex=False):
           '"potentialAction":{"@type":"SearchAction","target":"' + BASE + '/?q={search_term_string}",'
           '"query-input":"required name=search_term_string"}}')
     robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
+    webpage_ld = "" if noindex else ('<script type="application/ld+json">' + json.dumps(
+        {"@context": "https://schema.org", "@type": "WebPage", "name": title,
+         "description": desc, "url": url, "inLanguage": "en", "dateModified": CHECKED_ISO,
+         "isPartOf": {"@type": "WebSite", "name": "CanDogsEat", "url": BASE + "/"}}) + '</script>')
     canon = '' if noindex else f'<link rel="canonical" href="{url}">'
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -166,10 +174,14 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CanDogsEat — can dogs eat it? Safe, caution or toxic verdicts for 339 foods">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{BASE}/assets/og.png">
+<meta name="twitter:image:alt" content="CanDogsEat — can dogs eat it? Safe, caution or toxic verdicts for 339 foods">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
@@ -181,6 +193,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{ld}</script>
+{webpage_ld}
 {ld_extra}
 </head>
 <body>
@@ -305,18 +318,27 @@ def foot(home=False):
 """
 
 
-def breadcrumb_ld(label, path):
-    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "CanDogsEat", "item": BASE + "/"},
-                {"@type": "ListItem", "position": 2, "name": label, "item": BASE + path}]}
+def breadcrumb_ld(label, path, parent=None):
+    items = [{"@type": "ListItem", "position": 1, "name": "CanDogsEat", "item": BASE + "/"}]
+    if parent:
+        items.append({"@type": "ListItem", "position": 2, "name": parent[0], "item": BASE + parent[1]})
+    items.append({"@type": "ListItem", "position": len(items) + 1, "name": label, "item": BASE + path})
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
-def page(title, desc, path, body, ld_extra=""):
+def page(title, desc, path, body, ld_extra="", crumb_parent=None):
     if path != "/":
-        ld_extra = ld_extra + breadcrumb_ld(title.split(" — ")[0].split(" | ")[0], path)
+        ld_extra = ld_extra + breadcrumb_ld(title.split(" — ")[0].split(" | ")[0], path, crumb_parent)
     return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot(path == "/")
+
+
+def itemlist_ld(name, foods):
+    data = {"@context": "https://schema.org", "@type": "ItemList", "name": name,
+            "numberOfItems": len(foods),
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"Can dogs eat {f['n'].lower()}?",
+                                 "url": f"{BASE}/foods/{f['slug']}/"} for i, f in enumerate(foods)]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
 def chip(f):
@@ -400,11 +422,13 @@ def faq_for(f):
     label, icon, short = VERDICTS[f["v"]]
     q1 = f"Can dogs eat {f['n'].lower()}?"
     a1 = f"{short}. {f['w']}"
-    q2 = f"What happens if a dog eats {f['n'].lower()}?"
+    q2 = f"My dog ate {f['n'].lower()} — what should I do?"
     a2 = f.get("s", SYMPTOMS_DEFAULT[f["v"]]) + " " + f.get("d", ACTION_DEFAULT[f["v"]])
     q3 = f"How much {f['n'].lower()} can a dog eat?"
     a3 = f["a"]
-    return [(q1, a1), (q2, a2), (q3, a3)]
+    q4 = (f"How do I keep {f['n'].lower()} away from my dog?" if f["v"] == "t"
+          else f"How should I prepare {f['n'].lower()} for my dog?")
+    return [(q1, a1), (q2, a2), (q3, a3), (q4, f["p"])]
 
 
 def food_page(f):
@@ -416,7 +440,9 @@ def food_page(f):
                               "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
     ld = '<script type="application/ld+json">' + json.dumps(faq_ld) + '</script>'
     faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
-    related = [g for g in FOODS if g["c"] == f["c"] and g["n"] != f["n"]][:6]
+    cat_items = [g for g in FOODS if g["c"] == f["c"]]
+    idx = cat_items.index(f)
+    related = [cat_items[(idx + i) % len(cat_items)] for i in range(1, 7)]
     rel_html = "".join(card(g) for g in related)
     emergency = EMERGENCY if f["v"] == "t" else ""
     body = f"""
@@ -428,16 +454,18 @@ def food_page(f):
   <p><button type="button" class="share-card-btn" data-card-slug="{f['slug']}">{ICON_CAMERA} Save this verdict as a shareable image card</button> <span class="small">Drawn on your device from this page's own verdict — send it to family or post it.</span></p>
 </section>
 <section>
-  <h2>Why — the short version</h2>
+  <h2>{'Is ' + f['n'].lower() + ' toxic to dogs?' if f['v'] == 't' else 'Is ' + f['n'].lower() + ' safe for dogs?'}</h2>
   <p>{f['w']}</p>
   <div class="ad-slot" data-slot="food-after-why"></div>
-  <h2>How much can a dog eat?</h2>
+  <h2>How much {f['n'].lower()} can a dog eat?</h2>
   <p>{f['a']}</p>
-  <h2>How to prepare it</h2>
+  {'' if f['v'] == 't' else '<p class="small">Not sure what that means for your dog\'s size? Use the <a href="/portion-calculator/">dog portion calculator by weight</a>.</p>'}
+  <h2>{'How to keep ' + f['n'].lower() + ' away from your dog' if f['v'] == 't' else 'How to prepare ' + f['n'].lower() + ' for a dog'}</h2>
   <p>{f['p']}</p>
-  <h2>If your dog already ate it</h2>
+  <h2>My dog ate {f['n'].lower()} — what to do now</h2>
   <p><strong>Symptoms to watch for:</strong> {f.get('s', SYMPTOMS_DEFAULT[f['v']])}</p>
   <p><strong>What to do now:</strong> {f.get('d', ACTION_DEFAULT[f['v']])}</p>
+  <p class="small">Ate something else too? Run it through the <a href="/my-dog-ate/">“my dog ate something” checker</a> for the same verdict, symptoms and next steps in one screen.</p>
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
   <h2>Questions people ask</h2>
   {faq_html}
@@ -447,10 +475,10 @@ def food_page(f):
 </section>
 <script src="/assets/js/features.js" defer></script>"""
     title = food_title(f)
-    desc = fit_desc(f"Can dogs eat {f['n'].lower()}? {short}. Why, the portion, preparation, and what to do if your dog already ate it.")
+    desc = fit_desc(f"Can dogs eat {f['n'].lower()}? {short}. Why, the portion, preparation, and what to do if your dog ate it.")
     if len(desc) > 160:
         desc = fit_desc(f"Can dogs eat {f['n'].lower()}? {TITLE_SHORT[f['v']]}. Why, portion, preparation and emergency steps.")
-    return path, page(title, desc, path, body, ld)
+    return path, page(title, desc, path, body, ld, crumb_parent=(CAT_LABEL[f["c"]], f"/category/{f['c']}/"))
 
 
 # ------------------------------------------------------------ tools (checker + calculator)
@@ -688,7 +716,7 @@ def homepage():
 </section>
 <section class="band">
   <p class="eyebrow">Most checked</p>
-  <h2>Most asked about</h2>
+  <h2>Can dogs eat…? Most asked foods</h2>
   <div class="cards">{pop_cards}</div>
 </section>
 <section class="band tint bleed">
@@ -738,7 +766,9 @@ def category_page(slug, label):
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
     return f"/category/{slug}/", page(f"Can Dogs Eat {label}? | CanDogsEat",
                                        fit_desc(f"Can dogs eat {label.lower()}? {len(items)} foods checked — safe, caution or toxic — with portions, preparation and emergency steps for each."),
-                                       f"/category/{slug}/", body)
+                                       f"/category/{slug}/", body,
+                                       itemlist_ld(f"Can dogs eat {label.lower()}? {len(items)} foods checked",
+                                                   sorted(items, key=lambda x: x["n"])))
 
 
 def az_page():
@@ -757,7 +787,7 @@ def az_page():
 </section>
 <section class="az-list">{parts}
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
-    return "/a-z/", page("A–Z List — Every Food Checked | CanDogsEat",
+    return "/a-z/", page(f"Can Dogs Eat…? A–Z List of {len(FOODS)} Foods | CanDogsEat",
                           fit_desc(f"The complete A–Z index of {len(FOODS)} foods dogs can or cannot eat, with one-glance safe, caution and toxic verdicts for every food."),
                           "/a-z/", body)
 
@@ -785,7 +815,8 @@ def toxic_page():
 </section>"""
     return "/toxic-foods/", page(f"Toxic Foods for Dogs — Full List ({len(toxics)}) | CanDogsEat",
                                   fit_desc(f"{len(toxics)} foods toxic to dogs, with the reason for each, symptoms to watch for and the exact emergency steps to take."),
-                                  "/toxic-foods/", body)
+                                  "/toxic-foods/", body,
+                                  itemlist_ld(f"Toxic foods for dogs — {len(toxics)} foods never to feed", toxics))
 
 
 def about_page():
@@ -862,7 +893,7 @@ def build():
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
         pr = "1.0" if u == "/" else ("0.9" if u.startswith("/foods/") else "0.7")
-        sm.append(f"<url><loc>{BASE}{u}</loc><priority>{pr}</priority></url>")
+        sm.append(f"<url><loc>{BASE}{u}</loc><lastmod>{CHECKED_ISO}</lastmod><priority>{pr}</priority></url>")
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as fh:
         fh.write("\n".join(sm))
