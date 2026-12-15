@@ -157,8 +157,8 @@ for _rel in _glob.glob("**/*.html", recursive=True, root_dir=ROOT):
 ok(len(_inb) == 339 and min(_inb.values()) >= 8,
    f"every food page has >=8 inbound internal links (min {min(_inb.values())})")
 _sm = read("sitemap.xml")
-ok(_sm.count("<url>") == 358 and _sm.count("<lastmod>2026-12-11</lastmod>") == 358,
-   "sitemap: 358 URLs, all with lastmod = checked date")
+ok(_sm.count("<url>") == 360 and _sm.count("<lastmod>2026-12-11</lastmod>") == 360,
+   "sitemap: 360 URLs, all with lastmod = checked date")
 for _name, _h2 in (("Grapes", "Is grapes toxic to dogs?"), ("Bananas", "Is bananas safe for dogs?")):
     _src = SRC_BY_NAME[_name]; _html = read(f"foods/{_src['slug']}/index.html")
     ok(_h2 in _html and f"My dog ate {_name.lower()} — what to do now" in _html

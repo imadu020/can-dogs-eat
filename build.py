@@ -169,24 +169,23 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
 <!-- GA4: property not yet created in Imad's Analytics account — add gtag here when the ID exists (chain owed). -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="CanDogsEat">
+<meta property="og:site_name" content="Can Dogs Eat">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image" content="{BASE}/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="CanDogsEat — can dogs eat it? Safe, caution or toxic verdicts for 339 foods">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{BASE}/assets/og.png">
+<meta name="twitter:image" content="{BASE}/og-image.png">
 <meta name="twitter:image:alt" content="CanDogsEat — can dogs eat it? Safe, caution or toxic verdicts for 339 foods">
-<link rel="icon" href="/assets/favicon.ico" sizes="any">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#00E676">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -530,7 +529,7 @@ def checker_page():
 {checker_html()}
 <section>
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
-  <p>Prefer to browse? See the <a href="/toxic-foods/">full toxic foods list</a>, the <a href="/a-z/">A–Z list</a>, or work out a safe portion with the <a href="/portion-calculator/">portion calculator</a>.</p>
+  <p>Prefer to browse? See the <a href="/toxic-foods/">full toxic foods list</a>, the <a href="/a-z/">A–Z list</a>, or work out a safe portion with the <a href="/portion-calculator/">portion calculator</a>. Chocolate specifically? See <a href="/my-dog-ate-chocolate/">my dog ate chocolate — dose by weight</a>.</p>
 </section>"""
     return "/my-dog-ate/", page("My Dog Ate Something — Checker & Action Plan | CanDogsEat",
                                  fit_desc(f"Dog ate something? Pick the food and get the verdict, symptoms to watch for and what to do now, for all {len(FOODS)} foods."),
@@ -747,7 +746,8 @@ def homepage():
   <p><a class="btn btn-white" href="/my-dog-ate/">My dog ate something — check it now</a></p>
   <p class="fine">CanDogsEat is general information drawn from published veterinary guidance — it is not veterinary advice and does not replace your own vet. Dog ate something toxic? Do not wait for symptoms: call your vet, ASPCA Poison Control (888) 426-4435 or the Pet Poison Helpline (855) 764-7661 now.</p>
 </section>
-<script src="/assets/js/search.js" defer></script>"""
+<script src="/assets/js/search.js" defer></script>
+<!--ENHANCE12_TIER2B--><style>.qa10{{max-width:860px;margin:2.5rem auto;padding:1.4rem 1.2rem;border:1px solid rgba(127,127,127,.35);border-radius:16px;box-sizing:border-box}}.qa10 *{{box-sizing:border-box}}.qa10 h2{{margin-top:0}}.qa10 h3{{margin:1.1rem 0 .3rem}}.qa10 p,.qa10 li{{line-height:1.65}}.qa10 .tbl{{overflow-x:auto}}.qa10 table{{border-collapse:collapse;width:100%}}.qa10 th,.qa10 td{{border:1px solid rgba(127,127,127,.35);padding:.5rem;text-align:left}}.qa10 .links{{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}}.qa10 .links a{{border:1px solid currentColor;border-radius:999px;padding:.35rem .8rem;text-decoration:none}}.qa10 .trust{{font-weight:600;margin-top:1rem}}</style><section class="qa10" aria-label="Answer in 10 seconds"><h2>Answer in 10 seconds</h2><h3>What human foods are safe for dogs?</h3><p>Plain carrots, blueberries, cooked eggs, plain rice, boneless cooked chicken, green beans, pumpkin and apple slices without seeds are generally safe in small portions for most dogs.</p><h3>Can dogs eat grapes or raisins?</h3><p>No. Grapes and raisins can cause kidney failure and no safe amount is known. If your dog ate any, call a vet immediately.</p><h3>Can dogs eat chocolate?</h3><p>No. Chocolate contains theobromine, which dogs cannot process safely. Darker chocolate is more dangerous. Call a vet if any was eaten.</p><div class="links"><a href="/safe-human-foods-for-dogs/">Safe foods list for dogs</a><a href="/my-dog-ate/">My dog ate… — act now</a><a href="/my-dog-ate-chocolate/">My dog ate chocolate — dose by weight</a><a href="/toxic-foods/">Toxic foods list</a><a href="/portion-calculator/">Portion calculator</a><a href="/a-z/">All 339 foods A–Z</a></div></section><script type="application/ld+json">{{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{{"@type": "Question", "name": "What human foods are safe for dogs?", "acceptedAnswer": {{"@type": "Answer", "text": "Plain carrots, blueberries, cooked eggs, plain rice, boneless cooked chicken, green beans, pumpkin and apple slices without seeds are generally safe in small portions for most dogs."}}}}, {{"@type": "Question", "name": "Can dogs eat grapes or raisins?", "acceptedAnswer": {{"@type": "Answer", "text": "No. Grapes and raisins can cause kidney failure and no safe amount is known. If your dog ate any, call a vet immediately."}}}}, {{"@type": "Question", "name": "Can dogs eat chocolate?", "acceptedAnswer": {{"@type": "Answer", "text": "No. Chocolate contains theobromine, which dogs cannot process safely. Darker chocolate is more dangerous. Call a vet if any was eaten."}}}}]}}</script>"""
     return page(f"Can Dogs Eat? {len(FOODS)} Foods: Safe, Caution or Toxic",
                 fit_desc(f"Can dogs eat it? Instant verdicts for {len(FOODS)} foods — safe, caution or toxic — with portions, preparation and emergency steps."),
                 "/", body, ld)
@@ -810,6 +810,7 @@ def toxic_page():
 <div class="ad-slot" data-slot="toxic-after-table"></div>
 <h2>Check your own home</h2>
 <p>Work through the <a href="/danger-sweep/"><strong>household danger sweep</strong></a> — the same {len(toxics)} toxic foods as a tick-off checklist, ending in a printable fridge card of the ones actually in your home.</p>
+<p>For the other side of the shelf, see <a href="/safe-human-foods-for-dogs/">what human foods are safe for dogs</a> — the full safe list with portions.</p>
 <h2>The five that poison the most dogs</h2>
 <p><strong>Chocolate</strong> (theobromine — dose depends on type and the dog's size), <strong>xylitol</strong> in sugar-free products (blood sugar crash within the hour), <strong>grapes and raisins</strong> (kidney failure, no safe dose), the <strong>onion family</strong> (red-blood-cell damage that appears days later), and <strong>cooked bones</strong> (splinters that perforate guts). Every one has a full page above.</p>
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
@@ -866,6 +867,152 @@ def privacy_page():
 PAGES = {}
 
 
+# ------------------------------------------------------------ fleet-push slot 23 (15 Dec 2026)
+# Q5 mined (strong): safe-foods hub existed as an orphan page outside build.py
+# and outside the sitemap; regenerated here from the same FOODS data so every
+# rebuild keeps it. Q2+Q7 mined (strong/medium): "what do I do if my dog ate
+# chocolate" + dose-by-weight explainer. Thresholds are the Merck Veterinary
+# Manual methylxanthine bands (mild ~20 mg/kg, heart 40-50, seizures 60+);
+# per-type concentrations are labelled approximate. Vet-first throughout:
+# the calculator estimates a dose for the vet call, it never declares safety.
+CHOC_TYPES = [("Milk chocolate", 2.3), ("Semisweet / standard dark", 5.3),
+              ("Dark 70-85%", 8.0), ("Baking chocolate (unsweetened)", 16.0),
+              ("Cocoa powder", 28.5)]
+
+def safe_foods_page():
+    safe = sorted([f for f in FOODS if f["v"] == "s"], key=lambda x: x["n"])
+    caution = sum(1 for f in FOODS if f["v"] == "m")
+    toxic = sum(1 for f in FOODS if f["v"] == "t")
+    groups = ""
+    for slug, label in CATEGORIES:
+        items = [f for f in safe if f["c"] == slug]
+        if items:
+            groups += f"<h3>{label} ({len(items)})</h3><p>" + "".join(chip(f) for f in items) + "</p>"
+    faqs = [("What human foods are safe for dogs?",
+             f"Plain, unseasoned foods such as carrots, blueberries, cooked eggs, plain rice, boneless cooked chicken, green beans, pumpkin and apple slices without seeds are generally safe in small portions. This page lists all {len(safe)} foods rated safe in our {len(FOODS)}-food database, each linking to its portion and preparation page."),
+            ("How much human food can a dog have?",
+             "Treats and people food together should stay under about 10% of a dog's daily calories; the other 90% should be a complete dog food."),
+            ("Which human foods must dogs never eat?",
+             f"Chocolate, grapes and raisins, xylitol (birch sugar), onions, garlic, macadamia nuts, alcohol, caffeine, raw yeast dough and cooked bones. See the full list of {toxic} toxic foods.")]
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+              "mainEntity": [{"@type": "Question", "name": q,
+                              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+    ld = '<script type="application/ld+json">' + json.dumps(faq_ld) + '</script>'
+    faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
+    body = f"""
+<section class="hero">
+  <p class="kicker">Safe list</p>
+  <h1>What human foods are <span>safe for dogs?</span></h1>
+  <p class="lede">All {len(safe)} foods rated <strong>safe</strong> in our {len(FOODS)}-food database — plain and unseasoned, in the small portions on each food's own page. Another {caution} foods are caution-only and {toxic} are toxic; both lists are linked below.</p>
+</section>
+<section>
+<h2>Answer in 10 seconds</h2>
+<p>Plain carrots, blueberries, cooked eggs, plain rice, boneless cooked chicken, green beans, pumpkin and apple slices without seeds are generally safe in small portions for most dogs. Keep all treats and people food under about 10% of daily calories. Never feed chocolate, grapes, raisins, xylitol, onions or garlic — if any was eaten, call a vet now.</p>
+<h2>The safe list, by category</h2>
+{groups}
+<div class="ad-slot" data-slot="safe-foods-after-list"></div>
+<h2>Before you share your plate</h2>
+<p>Safe means plain: no salt, butter, oil, onion, garlic or seasoning, and cooked where the food's page says cooked. Work out the right amount with the <a href="/portion-calculator/">portion calculator</a>, plan a week with the <a href="/treat-planner/">treat planner</a>, and check the <a href="/toxic-foods/">toxic foods list</a> before trying anything new. Dog already ate something? Use the <a href="/my-dog-ate/">"my dog ate something" checker</a>.</p>
+<h2>Questions people ask</h2>
+{faq_html}
+<div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+</section>"""
+    return "/safe-human-foods-for-dogs/", page(
+        "What Human Foods Are Safe for Dogs? | CanDogsEat",
+        fit_desc(f"What human foods are safe for dogs? All {len(safe)} safe foods with portions and preparation, plus the toxic list to never feed."),
+        "/safe-human-foods-for-dogs/", body,
+        ld + itemlist_ld(f"Human foods safe for dogs — {len(safe)} foods", safe))
+
+
+def chocolate_page():
+    choc = BY_NAME["Chocolate"]
+    rows = ""
+    for kg in (2, 5, 10, 20, 30, 40):
+        cells = "".join(f"<td>{round(20*kg/mg)} g</td>" for _, mg in CHOC_TYPES)
+        rows += f"<tr><td>{kg} kg ({round(kg*2.205)} lb)</td>{cells}</tr>"
+    head_cells = "".join(f"<th>{n}</th>" for n, _ in CHOC_TYPES)
+    options = "".join(f'<option value="{mg}">{n} (about {mg} mg/g)</option>' for n, mg in CHOC_TYPES)
+    faqs = [("My dog ate chocolate — what do I do first?",
+             "Call your vet or a poison line now, before symptoms appear: ASPCA Poison Control (888) 426-4435 or Pet Poison Helpline (855) 764-7661. Have the wrapper, the type of chocolate, roughly how much is missing, when it happened and your dog's weight ready. Do not make your dog vomit unless a vet tells you to."),
+            ("How much chocolate is dangerous for a dog?",
+             "Vets measure the dose in milligrams of theobromine and caffeine per kilogram of body weight. Per the Merck Veterinary Manual, mild signs (vomiting, diarrhoea, thirst, restlessness) can start around 20 mg/kg, heart effects around 40-50 mg/kg, and tremors or seizures at 60 mg/kg or more. These are not safe limits — some dogs react to less, so call a vet for any amount."),
+            ("How long after eating chocolate do dogs show symptoms?",
+             choc["s"]),
+            ("Is white chocolate dangerous for dogs?",
+             "White chocolate has almost no theobromine, so it rarely causes true chocolate poisoning, but it is still a fat-and-sugar food that can trigger pancreatitis. Treat all chocolate as off-limits.")]
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+              "mainEntity": [{"@type": "Question", "name": q,
+                              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+    ld = '<script type="application/ld+json">' + json.dumps(faq_ld) + '</script>'
+    faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
+    body = f"""
+<section class="hero">
+  <p class="kicker">Emergency guide</p>
+  <h1>My dog ate chocolate — <span>what to do now</span></h1>
+  <p class="lede">Call your vet or a poison line <strong>now</strong>, before symptoms appear. Then use the calculator below to estimate the dose in mg/kg — the number your vet will work out — so the call starts with facts.</p>
+</section>
+{EMERGENCY}
+<section>
+<h2>Estimate the dose for your vet call</h2>
+<p>Chocolate contains theobromine and caffeine, which dogs metabolise far too slowly. Darker chocolate carries far more per gram. Concentrations below are approximate — products vary — so this estimate informs the vet call; it never declares an amount safe.</p>
+<div class="search-box">
+  <label for="choc-type">Type of chocolate</label>
+  <select id="choc-type">{options}</select>
+  <label for="choc-grams">How much may have been eaten (grams)</label>
+  <input id="choc-grams" type="number" min="0" step="1" placeholder="e.g. 50">
+  <label for="choc-weight">Your dog's weight (kg)</label>
+  <input id="choc-weight" type="number" min="0" step="0.1" placeholder="e.g. 10">
+  <p><button class="btn" id="choc-go" type="button">Estimate the dose</button></p>
+  <div id="choc-result" aria-live="polite"></div>
+</div>
+<h2>How much chocolate reaches the first-signs level?</h2>
+<p>Approximate grams of each type that give a dog of that weight about 20 mg/kg — the level where mild signs can begin (Merck Veterinary Manual). Heart effects start at about twice these amounts, seizures at about three times. <strong>These are not safe limits.</strong></p>
+<table class="data"><tr><th>Dog's weight</th>{head_cells}</tr>{rows}</table>
+<div class="ad-slot" data-slot="chocolate-after-table"></div>
+<h2>What to do, step by step</h2>
+<ol>
+<li>Move your dog away and pick up what is left, including wrappers and foil.</li>
+<li>Keep the wrapper or box — the type and cocoa percentage matter most.</li>
+<li>Estimate how much is missing and roughly when it was eaten.</li>
+<li>Call your vet, an emergency clinic, ASPCA Poison Control (888) 426-4435 or Pet Poison Helpline (855) 764-7661 — even if your dog looks fine. Signs usually start 6-12 hours after eating.</li>
+<li>Do not make your dog vomit unless a vet or poison line tells you to.</li>
+</ol>
+<h2>Symptoms to watch for</h2>
+<p>{choc["s"]}</p>
+<p>Full profile: <a href="/foods/{choc["slug"]}/">can dogs eat chocolate?</a> Ate something else as well? Run it through the <a href="/my-dog-ate/">"my dog ate something" checker</a> or browse the <a href="/toxic-foods/">toxic foods list</a>.</p>
+<h2>Questions people ask</h2>
+{faq_html}
+<div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+</section>
+<script>
+document.getElementById('choc-go').addEventListener('click', function () {{
+  var sel = document.getElementById('choc-type');
+  var mgPerG = parseFloat(sel.value);
+  var grams = parseFloat(document.getElementById('choc-grams').value);
+  var kg = parseFloat(document.getElementById('choc-weight').value);
+  var out = document.getElementById('choc-result');
+  if (!(grams > 0) || !(kg > 0)) {{ out.innerHTML = '<p>Enter the amount eaten and your dog\'s weight first.</p>'; return; }}
+  var dose = grams * mgPerG / kg;
+  var band = dose < 20 ? 'below the level where mild signs usually start — but some dogs react to less, and products vary. Still call your vet.'
+    : dose < 40 ? 'at or above the level where mild signs (vomiting, diarrhoea, thirst, restlessness) can start. Call your vet now.'
+    : dose < 60 ? 'in the range where heart effects (racing or irregular heartbeat) can occur. Call your vet or an emergency clinic now.'
+    : 'in the range where tremors and seizures can occur. Go to an emergency vet now and call on the way.';
+  var summary = 'Dog ate chocolate: ' + sel.options[sel.selectedIndex].text.split(' (')[0] + ', about ' + grams + ' g, dog weighs ' + kg + ' kg, estimated dose about ' + dose.toFixed(0) + ' mg/kg.';
+  out.innerHTML = '<p><strong>Estimated dose: about ' + dose.toFixed(0) + ' mg/kg</strong> — ' + band + '</p>'
+    + '<p class="small">' + summary + '</p>'
+    + '<p><button class="btn" type="button" id="choc-copy">Copy summary for the vet call</button></p>';
+  document.getElementById('choc-copy').addEventListener('click', function () {{
+    if (navigator.clipboard) navigator.clipboard.writeText(summary);
+    this.textContent = 'Copied';
+  }});
+}});
+</script>"""
+    return "/my-dog-ate-chocolate/", page(
+        "My Dog Ate Chocolate — Dose by Weight | CanDogsEat",
+        fit_desc("My dog ate chocolate: what to do now, how much is dangerous for your dog's weight, dose calculator in mg/kg, symptoms and emergency numbers."),
+        "/my-dog-ate-chocolate/", body, ld)
+
+
 def build():
     PAGES["index.html"] = homepage()
     for f in FOODS:
@@ -874,7 +1021,7 @@ def build():
     for slug, label in CATEGORIES:
         path, html = category_page(slug, label)
         PAGES[path.strip("/") + "/index.html"] = html
-    for fn in (az_page, toxic_page, about_page, privacy_page, checker_page, calculator_page, sweep_page, planner_page):
+    for fn in (az_page, toxic_page, about_page, privacy_page, checker_page, calculator_page, sweep_page, planner_page, safe_foods_page, chocolate_page):
         path, html = fn()
         PAGES[path.strip("/") + "/index.html"] = html
     PAGES["404.html"] = head("Page not found | CanDogsEat", "That page does not exist.", "/404.html", noindex=True) + """
@@ -890,7 +1037,7 @@ def build():
 
     # sitemap
     urls = ["/"] + [f"/foods/{f['slug']}/" for f in FOODS] + \
-           [f"/category/{s}/" for s, _ in CATEGORIES] + ["/my-dog-ate/", "/portion-calculator/", "/danger-sweep/", "/treat-planner/", "/toxic-foods/", "/a-z/", "/about/", "/privacy/"]
+           [f"/category/{s}/" for s, _ in CATEGORIES] + ["/my-dog-ate/", "/portion-calculator/", "/danger-sweep/", "/treat-planner/", "/safe-human-foods-for-dogs/", "/my-dog-ate-chocolate/", "/toxic-foods/", "/a-z/", "/about/", "/privacy/"]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
         pr = "1.0" if u == "/" else ("0.9" if u.startswith("/foods/") else "0.7")
