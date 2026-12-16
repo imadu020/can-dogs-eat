@@ -257,3 +257,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,la
 /* Accessibility (11 Dec audit): skip link */
 .skip-link{position:absolute;left:-9999px;top:0;background:#111;color:#fff;padding:12px 16px;z-index:9999;border-radius:0 0 8px 0;font-weight:600}
 .skip-link:focus{left:0}
+
+/* Design rebuild 16 Dec batch6 — vet verdict board: paw-dot field in hero,
+   verdict cards read as stamped answers. Signal green stays hard. */
+.hero-home{background-image:radial-gradient(circle at 12px 12px,rgba(255,255,255,.10) 5px,transparent 6px),radial-gradient(circle at 34px 30px,rgba(255,255,255,.07) 4px,transparent 5px),linear-gradient(155deg,#046C3A,var(--brand-deep) 64%);background-size:56px 56px,56px 56px,100% 100%}
+.eyebrow,.kicker{letter-spacing:.03em;text-transform:none;font-weight:700}
+.hero-panel{border-top:6px solid var(--brand)}
+.card-verdict{font-weight:900;letter-spacing:.02em}
+.card{transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(4,83,43,.45)}
+.emergency{border-left:6px solid #D50000}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+::selection{background:var(--brand);color:#04240F}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
