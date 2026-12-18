@@ -189,8 +189,8 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta name="theme-color" content="#00E676">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
 <script type="application/ld+json">{ld}</script>
 {webpage_ld}
 {ld_extra}
@@ -704,7 +704,7 @@ def homepage():
     body = f"""
 <section class="hero hero-home">
   <p class="eyebrow">Instant food checker · Free · No sign-up</p>
-  <h1>Can dogs eat <span>that.</span></h1>
+  <h1>Can dogs eat that?</h1>
   <p class="lede">One clear answer for {len(FOODS)} human foods — <strong>safe</strong>, <strong>caution</strong>, or <strong>toxic</strong> — with the reason, the right portion, and what to do if your dog already ate it.</p>
   <div class="hero-grid">
     <div class="search-box">

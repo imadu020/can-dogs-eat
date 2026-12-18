@@ -270,3 +270,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,la
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 ::selection{background:var(--brand);color:#04240F}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+/* HUMAN TYPE ROUNDED 18Dec: Nunito ExtraBold headings/logo, plain body, sentence-case eyebrows */
+body{font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1,h2,h3,h4,.logo,.brand,.site-title,.hero-title{font-family:"Nunito","Source Sans 3",system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.01em!important;line-height:1.12}
+h1 .hl,h1 .accent,h1 span,h2 .hl,h2 .accent{color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor}
+.eyebrow,.kicker,.overline{text-transform:none!important;letter-spacing:0!important;font-family:"Nunito","Source Sans 3",sans-serif;font-weight:700}
+.btn,button{font-family:"Nunito","Source Sans 3",sans-serif;font-weight:700}
