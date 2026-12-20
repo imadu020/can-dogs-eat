@@ -277,3 +277,18 @@ h1,h2,h3,h4,.logo,.brand,.site-title,.hero-title{font-family:"Nunito","Source Sa
 h1 .hl,h1 .accent,h1 span,h2 .hl,h2 .accent{color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor}
 .eyebrow,.kicker,.overline{text-transform:none!important;letter-spacing:0!important;font-family:"Nunito","Source Sans 3",sans-serif;font-weight:700}
 .btn,button{font-family:"Nunito","Source Sans 3",sans-serif;font-weight:700}
+
+/* UNKNOWN never means safe (20 Dec 2026 accuracy wave) */
+.unknown-box{background:#fff8e1;border:2px dashed #B26A00;border-left:8px solid #B26A00;border-radius:var(--r-s);padding:14px 16px;margin:12px 0;color:#4a3200;line-height:1.55;text-align:left}
+.unknown-box strong:first-child{color:#7a4a00;letter-spacing:.01em}
+.toxic-alert{background:#fbe7e5;border:2px solid #B3261E;border-left:8px solid #D50000;border-radius:var(--r-s);padding:14px 16px;margin:12px 0;color:#5c100b;line-height:1.55;text-align:left}
+.closest-note{background:#fff8e1;border:1px solid #d9a441;border-radius:var(--r-s);padding:10px 14px;margin:12px 0;color:#4a3200;line-height:1.5;text-align:left}
+.unknown-rule{font-weight:700}
+#search-results,#ate-results,#calc-results{display:grid;gap:8px;margin-top:10px}
+#search-results:empty,#ate-results:empty,#calc-results:empty{margin-top:0}
+@media (max-width:640px){.unknown-box,.toxic-alert,.closest-note{padding:12px;font-size:.98rem}}
+/* Emergency guidance must stay readable inside the dark hero (20 Dec) */
+.emergency{color:#5c100b}
+.emergency strong{color:#7c130c}
+.hero .closest-note,.hero .unknown-box,.hero .toxic-alert{color:#4a3200}
+.hero .toxic-alert{color:#5c100b}

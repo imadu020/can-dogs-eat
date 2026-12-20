@@ -11,7 +11,8 @@ from data_foods import FOODS
 BASE = "https://can-dogs-eat.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHECKED = "11 December 2026"
-CHECKED_ISO = "2026-12-11"  # sitemap lastmod + schema dateModified (verdicts checked this date)
+CHECKED_ISO = "2026-12-11"  # verdicts checked this date
+PAGE_MODIFIED_ISO = "2026-12-20"  # sitemap lastmod + schema dateModified (accuracy wave: unknown-never-safe)
 INDEXNOW_KEY = "b7f3c9a14e5d4c02a98f6d31e7b05ca4"
 DISCLAIMER = ("CanDogsEat is general information drawn from published veterinary guidance "
               "(ASPCA Animal Poison Control, Pet Poison Helpline, the Merck Veterinary Manual, the AKC, PetMD and VCA). It is not veterinary advice "
@@ -154,7 +155,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
     robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
     webpage_ld = "" if noindex else ('<script type="application/ld+json">' + json.dumps(
         {"@context": "https://schema.org", "@type": "WebPage", "name": title,
-         "description": desc, "url": url, "inLanguage": "en", "dateModified": CHECKED_ISO,
+         "description": desc, "url": url, "inLanguage": "en", "dateModified": PAGE_MODIFIED_ISO,
          "isPartOf": {"@type": "WebSite", "name": "CanDogsEat", "url": BASE + "/"}}) + '</script>')
     canon = '' if noindex else f'<link rel="canonical" href="{url}">'
     return f"""<!DOCTYPE html>
@@ -190,7 +191,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
+<link rel="stylesheet" href="/assets/css/style.css?v=unknown21">
 <script type="application/ld+json">{ld}</script>
 {webpage_ld}
 {ld_extra}
@@ -199,7 +200,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="header-in wrap">
-    <a class="logo" href="/"><img class="logo-mark" src="/assets/logo.svg" alt="" width="38" height="38">Can<span class="logo-accent">Dogs</span>Eat?</a>
+    <a class="logo" href="/"><img class="logo-mark" src="/assets/logo.svg" alt="CanDogsEat logo" width="38" height="38">Can<span class="logo-accent">Dogs</span>Eat?</a>
     <nav class="main-nav">{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
@@ -301,8 +302,7 @@ def directory():
 
 
 def foot(home=False):
-    return f"""<div class="ad-slot" data-slot="page-bottom"></div>
-</main>
+    return f"""</main>
 <div class="wrap">{sisters()}</div>
 <footer class="site-footer">
   <div class="wrap">
@@ -311,7 +311,7 @@ def foot(home=False):
   <p class="foot-links"><a href="/about/">About &amp; sources</a> · <a href="/privacy/">Privacy</a> · <a href="/toxic-foods/">Toxic foods</a> · <a href="/a-z/">A–Z list</a> · <a href="/#all-our-websites">All our websites</a></p>
   </div>
 </footer>
-<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/ads.js?v=unknown21" defer></script>
 </body>
 </html>
 """
@@ -326,33 +326,11 @@ def breadcrumb_ld(label, path, parent=None):
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
-# 16 Dec 2026 ads audit: the 728x90 leader sits BELOW the hero, never
-# above it (fleet pattern). head() no longer emits it; page() inserts
-# it after the hero section, or at the top of the body on hero-less
-# pages. The loader viewport-gates it on phones.
-LEADER_SLOT = '<div class="ad-slot leader-slot" data-slot="page-top"></div>\n'
-
-
-def _leader_below_hero(body):
-    i = body.find('class="hero')
-    if i == -1:
-        i = body.find("hero-band")
-    if i == -1:
-        return LEADER_SLOT + body
-    start = body.rfind("<section", 0, i)
-    if start == -1:
-        return LEADER_SLOT + body
-    depth = 0
-    for m in re.finditer(r"</?section\b[^>]*>", body[start:]):
-        depth += -1 if m.group(0).startswith("</") else 1
-        if depth == 0:
-            end = start + m.end()
-            return body[:end] + "\n" + LEADER_SLOT + body[end:]
-    return LEADER_SLOT + body
-
+# Ads (20 Dec 2026): one Native slot per page near the verdict/result.
 
 def page(title, desc, path, body, ld_extra="", crumb_parent=None):
-    body = _leader_below_hero(body)
+    # 20 Dec 2026: one Native slot per page near the verdict/result only —
+    # no leader, no page-bottom slot, no popunder/social bar.
     if path != "/":
         ld_extra = ld_extra + breadcrumb_ld(title.split(" — ")[0].split(" | ")[0], path, crumb_parent)
     return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot(path == "/")
@@ -476,12 +454,13 @@ def food_page(f):
   <h1>Can dogs eat {f['n'].lower()}?</h1>
   <div class="big-verdict v-{f['v']}"><span class="bv-icon">{icon}</span><span><span class="bv-label">{label}</span><span class="bv-short">{short}</span></span></div>
   {emergency}
+  {'' if f['v'] == 't' else '<div class="closest-note"><strong>Plain food only:</strong> this verdict is for plain ' + f['n'].lower() + ' as described below. If it was cooked or mixed with xylitol, chocolate, grapes or raisins, onion or garlic (including powders), macadamia nuts, alcohol or caffeine, treat it as toxic / unknown and call your vet or a poison line now.</div>'}
   <p><button type="button" class="share-card-btn" data-card-slug="{f['slug']}">{ICON_CAMERA} Save this verdict as a shareable image card</button> <span class="small">Drawn on your device from this page's own verdict — send it to family or post it.</span></p>
 </section>
 <section>
   <h2>{'Is ' + f['n'].lower() + ' toxic to dogs?' if f['v'] == 't' else 'Is ' + f['n'].lower() + ' safe for dogs?'}</h2>
   <p>{f['w']}</p>
-  <div class="ad-slot" data-slot="food-after-why"></div>
+  <div class="ad-slot" data-slot="native"></div>
   <h2>How much {f['n'].lower()} can a dog eat?</h2>
   <p>{f['a']}</p>
   {'' if f['v'] == 't' else '<p class="small">Not sure what that means for your dog\'s size? Use the <a href="/portion-calculator/">dog portion calculator by weight</a>.</p>'}
@@ -491,14 +470,15 @@ def food_page(f):
   <p><strong>Symptoms to watch for:</strong> {f.get('s', SYMPTOMS_DEFAULT[f['v']])}</p>
   <p><strong>What to do now:</strong> {f.get('d', ACTION_DEFAULT[f['v']])}</p>
   <p class="small">Ate something else too? Run it through the <a href="/my-dog-ate/">“my dog ate something” checker</a> for the same verdict, symptoms and next steps in one screen.</p>
-  <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
+  <div class="note-box"><p class="small">{DISCLAIMER}</p>
+  <p class="small">Sources: <a href="https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets?utm" rel="noopener">ASPCA Animal Poison Control — people foods to avoid</a> · <a href="https://www.petpoisonhelpline.com/" rel="noopener">Pet Poison Helpline</a> · Merck Veterinary Manual, AKC, PetMD and VCA guidance. Verdicts checked {CHECKED}; core toxic list rechecked 20 December 2026. <a href="/about/">How verdicts are decided</a>.</p></div>
   <h2>Questions people ask</h2>
   {faq_html}
   <h2>More {CAT_LABEL[f['c']].lower()} — can dogs eat them?</h2>
   <div class="cards">{rel_html}</div>
   <p><a href="/category/{f['c']}/">All {CAT_LABEL[f['c']].lower()} →</a> · <a href="/a-z/">Full A–Z list →</a></p>
 </section>
-<script src="/assets/js/features.js" defer></script>"""
+<script src="/assets/js/features.js?v=unknown21" defer></script>"""
     title = food_title(f)
     desc = fit_desc(f"Can dogs eat {f['n'].lower()}? {short}. Why, the portion, preparation, and what to do if your dog ate it.")
     if len(desc) > 160:
@@ -507,26 +487,24 @@ def food_page(f):
 
 
 # ------------------------------------------------------------ tools (checker + calculator)
-def checker_html():
+def checker_html(native=True):
     return f"""
 <section class="tool-box checker-box" id="ate-checker">
   <h2>{h_icon(ICON_WARN, bad=True)}My dog ate something — get the action plan</h2>
-  <p class="lede">Pick the food and get one screen: the verdict, the symptoms to watch for, and exactly what to do now. Free — no sign-up, nothing to install.</p>
+  <p class="lede">Pick the food and get one screen: the verdict, the symptoms to watch for, and exactly what to do now. Not listed? The verdict is <strong>UNKNOWN</strong> — unknown never means safe, so call your vet or a poison line. Free — no sign-up, nothing to install.</p>
   <label for="ate-search"><strong>What did your dog eat?</strong></label>
   <input id="ate-search" type="search" placeholder="Start typing: chocolate, grapes, bananas…" autocomplete="off">
   <div id="ate-results" aria-live="polite"></div>
   <div id="ate-plan" aria-live="polite"></div>
 </section>
-<div class="ad-slot" data-slot="checker-after"></div>
-<script src="/assets/js/tools.js" defer></script>
-<script src="/assets/js/features.js" defer></script>"""
+{'<div class="ad-slot" data-slot="native"></div>' if native else ''}"""
 
 
-def calculator_html():
+def calculator_html(native=True):
     return f"""
 <section class="tool-box calc-box" id="portion-calculator">
   <h2>{h_icon(ICON_SCALE)}Portion calculator — how much can my dog have?</h2>
-  <p class="lede">Enter your dog's weight and pick a safe or caution food. The suggested portion is quoted from that food's own published portion guidance — never a made-up number. Free — no sign-up.</p>
+  <p class="lede">Enter your dog's weight and pick a safe or caution food. The suggested portion is quoted from that food's own published portion guidance — never a made-up number. An unlisted food is <strong>UNKNOWN</strong> — unknown never means safe, so it gets no portion. Free — no sign-up.</p>
   <label for="calc-search"><strong>Food</strong></label>
   <input id="calc-search" type="search" placeholder="Start typing: bananas, cheese, carrots…" autocomplete="off">
   <div id="calc-results" aria-live="polite"></div>
@@ -540,7 +518,7 @@ def calculator_html():
   <p class="small">Size bands only pick which of the food's published portions applies: small = under 10 kg · medium = 10–25 kg · large = over 25 kg. Where a food's guidance has no per-size portion, the calculator says so instead of inventing one.</p>
   <div id="calc-plan" aria-live="polite"></div>
 </section>
-<script src="/assets/js/tools.js" defer></script>"""
+{'<div class="ad-slot" data-slot="native"></div>' if native else ''}"""
 
 
 def checker_page():
@@ -555,7 +533,9 @@ def checker_page():
 <section>
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
   <p>Prefer to browse? See the <a href="/toxic-foods/">full toxic foods list</a>, the <a href="/a-z/">A–Z list</a>, or work out a safe portion with the <a href="/portion-calculator/">portion calculator</a>. Chocolate specifically? See <a href="/my-dog-ate-chocolate/">my dog ate chocolate — dose by weight</a>.</p>
-</section>"""
+</section>
+<script src="/assets/js/tools.js?v=unknown21" defer></script>
+<script src="/assets/js/features.js?v=unknown21" defer></script>"""
     return "/my-dog-ate/", page("My Dog Ate Something — Checker & Action Plan | CanDogsEat",
                                  fit_desc(f"Dog ate something? Pick the food and get the verdict, symptoms to watch for and what to do now, for all {len(FOODS)} foods."),
                                  "/my-dog-ate/", body)
@@ -625,7 +605,7 @@ def sweep_page():
   #fridge-print {{ display: none; }}
 }}
 </style>
-<script src="/assets/js/features.js" defer></script>"""
+<script src="/assets/js/features.js?v=unknown21" defer></script>"""
     return "/danger-sweep/", page("Danger Sweep — Toxic Foods Checklist | CanDogsEat",
                                   fit_desc(f"Tick off the {len(toxics)} foods toxic to dogs that are actually in your home, and print a fridge card with what to do if your dog eats each one."),
                                   "/danger-sweep/", body)
@@ -659,7 +639,7 @@ def planner_page():
   <p>Of the {len(safe)} foods this site marks {v_disc("s")} safe, {len(with_por)} publish a per-size portion and appear in the planner (for the sizes their guidance covers). The other {len(safe) - len(with_por)} safe foods publish no per-size portion, so they are left out rather than given a guessed amount — exactly how the <a href="/portion-calculator/">portion calculator</a> handles them. {v_disc("m")} caution and {v_disc("t")} toxic foods are never offered as treats.</p>
   <div class="note-box"><p class="small">{DISCLAIMER}</p></div>
 </section>
-<script src="/assets/js/features.js" defer></script>"""
+<script src="/assets/js/features.js?v=unknown21" defer></script>"""
     return "/treat-planner/", page("Dog Treat Planner — Safe Foods Only | CanDogsEat",
                                    fit_desc("Build a 7-day treat rotation for your dog from safe foods only, with portions quoted verbatim from the checked guidance. Saved on your device only."),
                                    "/treat-planner/", body)
@@ -675,6 +655,8 @@ HOME_FAQS = [
      "Stay calm and identify what and roughly how much was eaten. If it is on the toxic list (chocolate, grapes, xylitol, onion family, macadamia, alcohol, cooked bones), call your vet or the ASPCA Poison Control line (888) 426-4435 immediately — early treatment changes outcomes. Do not make your dog vomit unless a vet instructs it."),
     ("How much people food can a dog have?",
      "The vet rule of thumb: treats and people food together should stay under about 10% of a dog's daily calories, and the other 90% should be a complete dog food. Every page on this site gives portions inside that rule."),
+    ("What if a food is not on this site?",
+     "Then its verdict is UNKNOWN — and unknown never means safe. Do not feed an unlisted food until your vet confirms it is safe for your dog. If your dog already ate it, call your vet, ASPCA Poison Control (888) 426-4435 or Pet Poison Helpline (855) 764-7661, keep the packaging or ingredient list, and note how much was eaten, when, and your dog's weight."),
     ("Are these verdicts veterinary advice?",
      "No. They are a plain-English summary of published guidance from the ASPCA, Pet Poison Helpline, Merck Veterinary Manual, AKC, PetMD and VCA, checked on " + CHECKED + ". Your own vet — who knows your dog — always has the final word."),
 ]
@@ -711,6 +693,7 @@ def homepage():
       <label for="food-search">Type a food — get the verdict instantly</label>
       <input id="food-search" type="search" placeholder="Try: bananas, chocolate, peanut butter…" autocomplete="off">
       <div id="search-results" aria-live="polite"></div>
+      <p class="unknown-rule">Not in the list? That verdict is <strong>UNKNOWN</strong> — and unknown never means safe. Do not feed an unlisted food until your vet confirms it, and if your dog already ate it, call your vet or a poison line now.</p>
     </div>
     <div class="hero-panel">
       <p class="hp-label">A real verdict, straight from the database</p>
@@ -746,7 +729,7 @@ def homepage():
 </section>
 <section class="band tint bleed">
   <p class="eyebrow">Portions</p>
-{calculator_html()}
+{calculator_html(native=False)}
 </section>
 <section class="band">
   <p class="eyebrow">Browse</p>
@@ -771,7 +754,9 @@ def homepage():
   <p><a class="btn btn-white" href="/my-dog-ate/">My dog ate something — check it now</a></p>
   <p class="fine">CanDogsEat is general information drawn from published veterinary guidance — it is not veterinary advice and does not replace your own vet. Dog ate something toxic? Do not wait for symptoms: call your vet, ASPCA Poison Control (888) 426-4435 or the Pet Poison Helpline (855) 764-7661 now.</p>
 </section>
-<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/search.js?v=unknown21" defer></script>
+<script src="/assets/js/tools.js?v=unknown21" defer></script>
+<script src="/assets/js/features.js?v=unknown21" defer></script>
 <!--ENHANCE12_TIER2B--><style>.qa10{{max-width:860px;margin:2.5rem auto;padding:1.4rem 1.2rem;border:1px solid rgba(127,127,127,.35);border-radius:16px;box-sizing:border-box}}.qa10 *{{box-sizing:border-box}}.qa10 h2{{margin-top:0}}.qa10 h3{{margin:1.1rem 0 .3rem}}.qa10 p,.qa10 li{{line-height:1.65}}.qa10 .tbl{{overflow-x:auto}}.qa10 table{{border-collapse:collapse;width:100%}}.qa10 th,.qa10 td{{border:1px solid rgba(127,127,127,.35);padding:.5rem;text-align:left}}.qa10 .links{{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}}.qa10 .links a{{border:1px solid currentColor;border-radius:999px;padding:.35rem .8rem;text-decoration:none}}.qa10 .trust{{font-weight:600;margin-top:1rem}}</style><section class="qa10" aria-label="Answer in 10 seconds"><h2>Answer in 10 seconds</h2><h3>What human foods are safe for dogs?</h3><p>Plain carrots, blueberries, cooked eggs, plain rice, boneless cooked chicken, green beans, pumpkin and apple slices without seeds are generally safe in small portions for most dogs.</p><h3>Can dogs eat grapes or raisins?</h3><p>No. Grapes and raisins can cause kidney failure and no safe amount is known. If your dog ate any, call a vet immediately.</p><h3>Can dogs eat chocolate?</h3><p>No. Chocolate contains theobromine, which dogs cannot process safely. Darker chocolate is more dangerous. Call a vet if any was eaten.</p><div class="links"><a href="/safe-human-foods-for-dogs/">Safe foods list for dogs</a><a href="/my-dog-ate/">My dog ate… — act now</a><a href="/my-dog-ate-chocolate/">My dog ate chocolate — dose by weight</a><a href="/toxic-foods/">Toxic foods list</a><a href="/portion-calculator/">Portion calculator</a><a href="/a-z/">All 339 foods A–Z</a></div></section><script type="application/ld+json">{{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{{"@type": "Question", "name": "What human foods are safe for dogs?", "acceptedAnswer": {{"@type": "Answer", "text": "Plain carrots, blueberries, cooked eggs, plain rice, boneless cooked chicken, green beans, pumpkin and apple slices without seeds are generally safe in small portions for most dogs."}}}}, {{"@type": "Question", "name": "Can dogs eat grapes or raisins?", "acceptedAnswer": {{"@type": "Answer", "text": "No. Grapes and raisins can cause kidney failure and no safe amount is known. If your dog ate any, call a vet immediately."}}}}, {{"@type": "Question", "name": "Can dogs eat chocolate?", "acceptedAnswer": {{"@type": "Answer", "text": "No. Chocolate contains theobromine, which dogs cannot process safely. Darker chocolate is more dangerous. Call a vet if any was eaten."}}}}]}}</script>"""
     return page(f"Can Dogs Eat? {len(FOODS)} Foods: Safe, Caution or Toxic",
                 fit_desc(f"Can dogs eat it? Instant verdicts for {len(FOODS)} foods — safe, caution or toxic — with portions, preparation and emergency steps."),
@@ -809,7 +794,7 @@ def az_page():
 <section class="hero">
   <p class="kicker">Full index</p>
   <h1>Every food, <span>A–Z</span></h1>
-  <p class="lede">All {len(FOODS)} foods checked on CanDogsEat, in alphabetical order. {v_disc("s")} safe · {v_disc("m")} caution · {v_disc("t")} toxic.</p>
+  <p class="lede">All {len(FOODS)} foods checked on CanDogsEat, in alphabetical order. {v_disc("s")} safe · {v_disc("m")} caution · {v_disc("t")} toxic. A food that is not listed here is <strong>UNKNOWN</strong> — unknown never means safe; check with your vet before feeding it.</p>
 </section>
 <section class="az-list">{parts}
 <div class="note-box"><p class="small">{DISCLAIMER}</p></div></section>"""
@@ -831,8 +816,11 @@ def toxic_page():
 </section>
 {EMERGENCY}
 <section>
+<h2>Severity: who to call, and how fast</h2>
+<p><strong>Call a vet or poison line now, any amount, even if your dog looks fine:</strong> xylitol (birch sugar), grapes, raisins and currants, chocolate and cocoa, coffee and caffeine, onions, garlic, chives and leeks in any form (powders included), macadamia nuts, alcohol, and raw yeast dough. Signs can be delayed — xylitol within the hour, chocolate in 6–12 hours, grape kidney injury over 1–3 days, onion-family anaemia over several days — so never wait for symptoms with these.</p>
+<p>Every other food on this list is also <strong>never feed</strong>: call your vet or a poison line for advice the same day if it was eaten, and immediately if the amount was large, your dog is small, young, old or unwell, or you see vomiting, weakness, tremors, pale gums, dark urine or breathing trouble. Do not make your dog vomit unless a vet tells you to. A food that is <strong>not on any list here is UNKNOWN, not safe</strong> — check with your vet before feeding it.</p>
 <table class="data"><tr><th>Food</th><th>Why it is dangerous</th></tr>{rows}</table>
-<div class="ad-slot" data-slot="toxic-after-table"></div>
+<div class="ad-slot" data-slot="native"></div>
 <h2>Check your own home</h2>
 <p>Work through the <a href="/danger-sweep/"><strong>household danger sweep</strong></a> — the same {len(toxics)} toxic foods as a tick-off checklist, ending in a printable fridge card of the ones actually in your home.</p>
 <p>For the other side of the shelf, see <a href="/safe-human-foods-for-dogs/">what human foods are safe for dogs</a> — the full safe list with portions.</p>
@@ -855,12 +843,13 @@ def about_page():
 </section>
 <section>
 <h2>Sources</h2>
-<p>Every verdict is cross-checked against published veterinary guidance: the <strong>ASPCA Animal Poison Control</strong> people-foods and toxic-plant lists, <strong>Pet Poison Helpline</strong> and <strong>Merck Veterinary Manual</strong> toxicology guidance, the <strong>American Kennel Club's</strong> “can dogs eat…” veterinary library, <strong>PetMD's</strong> vet-written food guides, and <strong>VCA Hospitals'</strong> nutrition and toxicology articles. Where sources disagree, the more cautious verdict is used and the disagreement is stated on the page. Verdicts were checked on {CHECKED}.</p>
-<h2>The three verdicts</h2>
+<p>Every verdict is cross-checked against published veterinary guidance: the <a href="https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets?utm" rel="noopener"><strong>ASPCA Animal Poison Control</strong> people-foods list</a> (888) 426-4435, <a href="https://www.petpoisonhelpline.com/" rel="noopener"><strong>Pet Poison Helpline</strong></a> (855) 764-7661 and <strong>Merck Veterinary Manual</strong> toxicology guidance, the <strong>American Kennel Club's</strong> “can dogs eat…” veterinary library, <strong>PetMD's</strong> vet-written food guides, and <strong>VCA Hospitals'</strong> nutrition and toxicology articles. Where sources disagree, the more cautious verdict is used and the disagreement is stated on the page. Verdicts were checked on {CHECKED}; the core toxic list (chocolate, grapes and raisins, xylitol, onion family, macadamia, alcohol, caffeine) was rechecked against ASPCA guidance on 20 December 2026.</p>
+<h2>The verdicts — and UNKNOWN</h2>
 <ul class="notes">
 <li><strong>{v_disc("s")} Safe</strong> — vets consider the food fine for dogs in the stated portions.</li>
 <li><strong>{v_disc("m")} Caution</strong> — not classed toxic, but limited by fat, sugar, salt, lactose, a risky part (stones, cobs, shells) or a preparation rule — and for some caution foods the honest portion is none at all. The page states the limit and the reason; never read caution as a green light.</li>
 <li><strong>{v_disc("t")} Toxic</strong> — poisonous or dangerous enough to never feed. Every toxic page carries the symptoms and the exact next steps.</li>
+<li><strong>UNKNOWN</strong> — the food is not one of the {len(FOODS)} checked foods, or the exact ingredients are not known. <strong>Unknown never means safe.</strong> Do not feed it until your vet confirms it, and if your dog already ate it, call your vet or a poison line now with the packaging, amount, time and your dog's weight. A similar-sounding checked food is never used as a substitute verdict, and a mixed dish containing a toxic ingredient is treated as toxic / unknown even if its other ingredients are safe.</li>
 </ul>
 <h2>What this site is not</h2>
 <p>{DISCLAIMER}</p>
@@ -935,7 +924,7 @@ def safe_foods_page():
 <p>Plain carrots, blueberries, cooked eggs, plain rice, boneless cooked chicken, green beans, pumpkin and apple slices without seeds are generally safe in small portions for most dogs. Keep all treats and people food under about 10% of daily calories. Never feed chocolate, grapes, raisins, xylitol, onions or garlic — if any was eaten, call a vet now.</p>
 <h2>The safe list, by category</h2>
 {groups}
-<div class="ad-slot" data-slot="safe-foods-after-list"></div>
+<div class="ad-slot" data-slot="native"></div>
 <h2>Before you share your plate</h2>
 <p>Safe means plain: no salt, butter, oil, onion, garlic or seasoning, and cooked where the food's page says cooked. Work out the right amount with the <a href="/portion-calculator/">portion calculator</a>, plan a week with the <a href="/treat-planner/">treat planner</a>, and check the <a href="/toxic-foods/">toxic foods list</a> before trying anything new. Dog already ate something? Use the <a href="/my-dog-ate/">"my dog ate something" checker</a>.</p>
 <h2>Questions people ask</h2>
@@ -993,7 +982,7 @@ def chocolate_page():
 <h2>How much chocolate reaches the first-signs level?</h2>
 <p>Approximate grams of each type that give a dog of that weight about 20 mg/kg — the level where mild signs can begin (Merck Veterinary Manual). Heart effects start at about twice these amounts, seizures at about three times. <strong>These are not safe limits.</strong></p>
 <table class="data"><tr><th>Dog's weight</th>{head_cells}</tr>{rows}</table>
-<div class="ad-slot" data-slot="chocolate-after-table"></div>
+<div class="ad-slot" data-slot="native"></div>
 <h2>What to do, step by step</h2>
 <ol>
 <li>Move your dog away and pick up what is left, including wrappers and foil.</li>
@@ -1051,7 +1040,8 @@ def build():
         PAGES[path.strip("/") + "/index.html"] = html
     PAGES["404.html"] = head("Page not found | CanDogsEat", "That page does not exist.", "/404.html", noindex=True) + """
 <section class="hero"><h1>That page has <span>run off</span></h1>
-<p class="lede">The page you asked for does not exist. Try the <a href="/">food search</a> or the <a href="/a-z/">A–Z list</a>.</p></section>
+<p class="lede">The page you asked for does not exist. Try the <a href="/">food search</a> or the <a href="/a-z/">A–Z list</a>.</p>
+<p class="unknown-rule">Looking for a food that is not listed? Its verdict is <strong>UNKNOWN</strong> — unknown never means safe. Do not feed it until your vet confirms it; if your dog already ate it, call your vet, ASPCA Poison Control (888) 426-4435 or Pet Poison Helpline (855) 764-7661 now.</p></section>
 """ + foot()
 
     for rel, html in PAGES.items():
@@ -1066,7 +1056,7 @@ def build():
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
         pr = "1.0" if u == "/" else ("0.9" if u.startswith("/foods/") else "0.7")
-        sm.append(f"<url><loc>{BASE}{u}</loc><lastmod>{CHECKED_ISO}</lastmod><priority>{pr}</priority></url>")
+        sm.append(f"<url><loc>{BASE}{u}</loc><lastmod>{PAGE_MODIFIED_ISO}</lastmod><priority>{pr}</priority></url>")
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as fh:
         fh.write("\n".join(sm))

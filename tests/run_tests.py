@@ -124,7 +124,8 @@ css = read("assets/css/style.css")
 ok("--accent:#00E676" in css, "site colour #00E676 untouched in CSS")
 ok("site-footer" in sweep and B.DISCLAIMER[:60] in sweep and B.DISCLAIMER[:60] in planner,
    "new pages carry the standard footer + disclaimer")
-ok('data-slot="food-after-why"' in read("foods/apples/index.html"), "ad slots untouched on food pages")
+ok(read("foods/apples/index.html").count('data-slot="native"') == 1,
+   "exactly one Native ad slot near the verdict on food pages")
 
 # ---------------- 11 Dec deep review: verdict corrections + SEO windows ----------------
 FLIPPED = ["Hummus", "Ranch Dressing", "Gravy", "Tacos", "Dumplings", "Jerky (Human)"]
@@ -157,14 +158,14 @@ for _rel in _glob.glob("**/*.html", recursive=True, root_dir=ROOT):
 ok(len(_inb) == 339 and min(_inb.values()) >= 8,
    f"every food page has >=8 inbound internal links (min {min(_inb.values())})")
 _sm = read("sitemap.xml")
-ok(_sm.count("<url>") == 360 and _sm.count("<lastmod>2026-12-11</lastmod>") == 360,
-   "sitemap: 360 URLs, all with lastmod = checked date")
+ok(_sm.count("<url>") == 360 and _sm.count("<lastmod>2026-12-20</lastmod>") == 360,
+   "sitemap: 360 URLs, all with lastmod = page-modified date")
 for _name, _h2 in (("Grapes", "Is grapes toxic to dogs?"), ("Bananas", "Is bananas safe for dogs?")):
     _src = SRC_BY_NAME[_name]; _html = read(f"foods/{_src['slug']}/index.html")
     ok(_h2 in _html and f"My dog ate {_name.lower()} — what to do now" in _html
        and f"How much {_name.lower()} can a dog eat?" in _html,
        f"query-led H2s on food page: {_name}")
-    ok('"@type": "WebPage"' in _html and '"dateModified": "2026-12-11"' in _html
+    ok('"@type": "WebPage"' in _html and '"dateModified": "2026-12-20"' in _html
        and _html.count('"@type": "ListItem"') >= 3,
        f"WebPage schema + 3-level breadcrumb: {_name}")
     ok(_html.count('"@type": "Question"') == 4, f"4 FAQs (incl. preparation) in schema: {_name}")
@@ -181,6 +182,39 @@ r = subprocess.run(["node", os.path.join(ROOT, "tests/test_features.js")],
                    capture_output=True, text=True)
 print(r.stdout.strip())
 ok(r.returncode == 0, "node feature tests pass")
+r2 = subprocess.run(["node", os.path.join(ROOT, "tests/test_unknown.js")],
+                    capture_output=True, text=True)
+print(r2.stdout.strip())
+ok(r2.returncode == 0, "node UNKNOWN-never-safe tests pass")
+
+# ---------------- 20 Dec accuracy wave: unknown / severity / ads ----------------
+_home = read("index.html")
+ok("UNKNOWN" in _home and "unknown never means safe" in _home.lower(),
+   "homepage states unknown-never-safe rule by the search")
+ok(_home.count('data-slot="native"') == 1 and "popunder" not in _home.lower(),
+   "homepage: one Native slot, no popunder")
+for _rel in ("index.html", "my-dog-ate/index.html", "portion-calculator/index.html",
+             "toxic-foods/index.html", "foods/chocolate/index.html", "foods/bananas/index.html"):
+    _h = read(_rel)
+    ok(_h.count('data-slot="native"') == 1, f"one Native slot only: {_rel}")
+    _srcs = re.findall(r'<script src="([^"]+)"', _h)
+    ok(len(_srcs) == len(set(_srcs)), f"no duplicate script tags: {_rel}")
+_ads = read("assets/js/ads.js")
+ok('"native": ""' in _ads and "page-top" not in _ads and "page-bottom" not in _ads,
+   "ads config: single empty native slot (key still owed, nothing invented)")
+_toxic = read("toxic-foods/index.html")
+ok("Severity: who to call" in _toxic and "xylitol" in _toxic.lower()
+   and "never wait for symptoms" in _toxic,
+   "toxic page: severity / call-now guidance")
+_about = read("about/index.html")
+ok("UNKNOWN" in _about and "aspca.org" in _about and "petpoisonhelpline.com" in _about,
+   "about: UNKNOWN state + linked ASPCA/Pet Poison sources")
+_banana = read("foods/bananas/index.html")
+ok("Plain food only" in _banana and "aspca.org" in _banana,
+   "safe food page: plain-food caveat + source links")
+ok("UNKNOWN" in read("404.html"), "404 carries unknown-never-safe guidance")
+for _name in ("Beer", "Coffee", "Raw Bread Dough", "Cooked Bones", "Sugar-Free Candy", "Chewing Gum"):
+    ok(SRC_BY_NAME[_name]["v"] == "t", f"core toxic stays TOXIC: {_name}")
 
 print(f"\nTOTAL: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
