@@ -7,7 +7,7 @@
    into ADS_CONFIG.native when it exists. */
 window.ADS_CONFIG = {
   slots: {
-    "native": ""
+    "native": "<script async data-cfasync=\"false\" src=\"https://bauval.org/21/af44877f03c9ea60220c21196c14ad2b\"></script><div id=\"container-af44877f03c9ea60220c21196c14ad2b\"></div>"
   },
   smartlink: ""
 };
